@@ -24,6 +24,8 @@
   Kotlin (location, notifications, widget).
 - `deploy/helm/outside`, `image/Dockerfile`, `tests/chart_test.py`.
 - `ci/workflows/`: workflows for a person to move to `.github/workflows`.
+- Releasing the app, the first time and later:
+  [docs/publishing-on-fdroid.md](docs/publishing-on-fdroid.md).
 
 ## Rules
 
