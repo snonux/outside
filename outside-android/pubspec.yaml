@@ -1,0 +1,51 @@
+name: outside
+description: "The weather and the air outside, in one look"
+publish_to: 'none'
+
+# versionName+build number. The release tag is android-v<versionName>; the
+# build number must grow with every release (F-Droid serves the highest).
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.4
+
+# Every dependency must stay F-Droid clean: free licence, no Google Play
+# services, Firebase or other proprietary library, also transitively.
+# Check `flutter pub deps` and the plugins' android/build.gradle before
+# adding one (README, "Dependencies").
+dependencies:
+  flutter:
+    sdk: flutter
+  # flutter_riverpod: state management, as in the other apps (MIT).
+  flutter_riverpod: ^3.5.0
+  # flutter_secure_storage: the server's password in Android
+  # keystore-backed encrypted storage (BSD-3).
+  flutter_secure_storage: ^11.2.0
+  # path_provider: the app's private directory, for the settings, the
+  # places and the last forecasts (BSD-3, Flutter team).
+  path_provider: ^2.1.7
+  # timezone: bundled IANA rules, for the clocks of a place (BSD-2).
+  timezone: ^0.11.2
+  # xml: reads the official warnings, CAP messages (MIT).
+  xml: ^7.1.0
+  # url_launcher: links to the sources and warnings open in the browser
+  # (BSD-3).
+  url_launcher: ^6.3.3
+  # workmanager: the periodic look for warnings, rain and bad air, and the
+  # widget's data. A wrapper of androidx.work (Apache-2.0), which is part
+  # of AndroidX and needs no Google Play services (MIT).
+  workmanager: ^0.10.10
+  # outside_platform: this repository's own few lines over Android's
+  # location, notifications and home screen widget.
+  outside_platform:
+    path: packages/outside_platform
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/shared/

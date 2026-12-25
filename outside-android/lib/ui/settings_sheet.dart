@@ -1,0 +1,246 @@
+/// The settings on one page: what most people change first, the server
+/// and the services folded away below.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../places/server.dart';
+import '../state/settings.dart';
+import '../state/state.dart';
+import '../weather/client.dart';
+import 'palette.dart';
+import 'parts.dart';
+
+final themesProvider = Provider<Themes>((ref) => throw UnimplementedError('given by main'));
+
+class SettingsSheet extends ConsumerStatefulWidget {
+  const SettingsSheet({super.key});
+  @override
+  ConsumerState<SettingsSheet> createState() => _SettingsSheetState();
+}
+
+class _SettingsSheetState extends ConsumerState<SettingsSheet> {
+  bool _refused = false; // Android does not allow notifications
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final settings = ref.watch(settingsProvider);
+    final set = ref.read(settingsProvider.notifier);
+
+    Widget toggle(String key, String title, String about, {Future<bool> Function()? first}) => SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(title),
+          subtitle: Text(about, style: TextStyle(color: p.muted)),
+          value: settings.on(key),
+          onChanged: (on) async {
+            if (on && first != null && !await first()) return;
+            set.toggle(key, on);
+          },
+        );
+
+    Future<bool> mayNotify() async {
+      final may = await ref.read(envProvider).platform.askToNotify();
+      if (mounted) setState(() => _refused = !may);
+      return may;
+    }
+
+    return Panel('Settings', children: [
+      for (final e in choices.entries)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(children: [
+            Expanded(child: Text(e.value.$1, style: const TextStyle(fontSize: 16))),
+            SizedBox(
+              width: MediaQuery.textScalerOf(context).scale(130),
+              child: DropdownButton<String>(
+                isExpanded: true,
+                underline: const SizedBox(),
+                value: settings.get(e.key),
+                onChanged: (v) => set.set(e.key, v!),
+                dropdownColor: p.raised,
+                items: [for (final (value, label) in e.value.$2) DropdownMenuItem(value: value, child: Text(label))],
+              ),
+            ),
+          ]),
+        ),
+      toggle('sensitive', 'Careful air advice', 'For asthma, heart or lung disease, children and older people'),
+      const _Title('Theme'),
+      _ThemeGrid(settings.get('theme'), (name) => set.set('theme', name)),
+      const _Title('Tell me about'),
+      if (_refused) Text('Notifications are switched off for Outside in the Android settings.', style: TextStyle(color: p.danger)),
+      for (final (key, title, about) in noticeKinds) toggle(key, title, about, first: mayNotify),
+      const SizedBox(height: 8),
+      _Fold('My server', settings.get('server').isEmpty ? 'Keeps the places of your devices in step' : Uri.parse(settings.get('server')).host, const _ServerForm()),
+      _Fold('Weather services', 'Other addresses, for your own Open-Meteo', const _ServiceForm()),
+    ]);
+  }
+}
+
+class _Title extends StatelessWidget {
+  const _Title(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(top: 18, bottom: 8), child: Heading(text));
+}
+
+class _Fold extends StatelessWidget {
+  const _Fold(this.title, this.about, this.child);
+  final String title, about;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.only(top: 4, bottom: 14),
+        shape: const Border(),
+        title: Text(title),
+        subtitle: Text(about, style: TextStyle(color: Palette.of(context).muted)),
+        children: [child],
+      );
+}
+
+class _ThemeGrid extends ConsumerWidget {
+  const _ThemeGrid(this.chosen, this.choose);
+  final String chosen;
+  final void Function(String name) choose;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = Palette.of(context);
+    return LayoutBuilder(builder: (context, box) {
+      final columns = (box.maxWidth / 150).floor().clamp(2, 4);
+      final width = (box.maxWidth - 10 * (columns - 1)) / columns;
+      return Wrap(spacing: 10, runSpacing: 10, children: [
+        for (final t in <Palette?>[null, ...ref.watch(themesProvider).all])
+          SizedBox(
+            width: width,
+            child: Semantics(
+              selected: chosen == (t?.name ?? ''),
+              button: true,
+              child: Material(
+                color: t?.background ?? now.raised,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: BorderSide(color: chosen == (t?.name ?? '') ? now.accent : now.border, width: chosen == (t?.name ?? '') ? 3 : 1),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => choose(t?.name ?? ''),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(t?.label ?? 'System', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: t?.text ?? now.text)),
+                      const SizedBox(height: 8),
+                      if (t == null)
+                        Text('Light or dark', maxLines: 1, style: TextStyle(color: now.muted, fontSize: 11, height: 1.1))
+                      else
+                        Row(children: [
+                          for (final c in [t.accent, t.band('good'), t.band('moderate'), t.band('very_poor')])
+                            Padding(padding: const EdgeInsets.only(right: 6), child: Dot(c, size: 12)),
+                        ]),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ]);
+    });
+  }
+}
+
+class _ServerForm extends ConsumerStatefulWidget {
+  const _ServerForm();
+  @override
+  ConsumerState<_ServerForm> createState() => _ServerFormState();
+}
+
+class _ServerFormState extends ConsumerState<_ServerForm> {
+  final _address = TextEditingController(), _password = TextEditingController();
+  bool _busy = false;
+  String _problem = '';
+
+  @override
+  void dispose() {
+    _address.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _connect() async {
+    final url = Server.address(_address.text);
+    if (url == null || _password.text.isEmpty) {
+      setState(() => _problem = url == null ? 'That is not an address' : 'The password is missing');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _problem = '';
+    });
+    var problem = '';
+    try {
+      await ref.read(listProvider.notifier).connect(url, _password.text);
+      _password.clear();
+    } on ServiceException catch (e) {
+      problem = e.message;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _problem = problem;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final server = ref.watch(settingsProvider).get('server');
+    if (server.isNotEmpty) {
+      final problem = ref.watch(syncProvider);
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(problem.isEmpty ? 'The places are kept in step with $server.' : '$problem. The app goes on without it and tries again later.'),
+        Wrap(children: [
+          TextButton(onPressed: () => ref.read(listProvider.notifier).sync(), child: const Text('Sync now')),
+          TextButton(onPressed: () => ref.read(listProvider.notifier).disconnect(), child: const Text('Disconnect')),
+        ]),
+      ]);
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      TextField(
+          controller: _address, autocorrect: false, keyboardType: TextInputType.url, decoration: const InputDecoration(hintText: 'outside.example.org')),
+      const SizedBox(height: 10),
+      TextField(controller: _password, obscureText: true, onSubmitted: (_) => _connect(), decoration: const InputDecoration(hintText: 'Password')),
+      if (_problem.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_problem, style: TextStyle(color: p.danger))),
+      const SizedBox(height: 10),
+      FilledButton(onPressed: _busy ? null : _connect, child: Text(_busy ? 'Asking the server…' : 'Connect')),
+    ]);
+  }
+}
+
+class _ServiceForm extends ConsumerWidget {
+  const _ServiceForm();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    const d = Services.defaults;
+    final settings = ref.read(settingsProvider);
+    return Column(children: [
+      for (final (key, label, standard) in [
+        ('forecast_url', 'Forecast', d.forecast),
+        ('air_url', 'Air', d.air),
+        ('search_url', 'Search', d.search),
+        ('alerts_url', 'Warnings', d.alerts),
+      ])
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: TextFormField(
+            initialValue: settings.get(key),
+            autocorrect: false,
+            keyboardType: TextInputType.url,
+            onChanged: (v) => ref.read(settingsProvider.notifier).set(key, v.trim()),
+            decoration: InputDecoration(labelText: label, hintText: standard, floatingLabelBehavior: FloatingLabelBehavior.always),
+          ),
+        ),
+    ]);
+  }
+}

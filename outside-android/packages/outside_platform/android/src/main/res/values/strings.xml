@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="outside_widget_name">Outside</string>
+    <string name="outside_widget_about">The weather and the air at your first place</string>
+    <string name="outside_widget_empty">Open Outside</string>
+</resources>

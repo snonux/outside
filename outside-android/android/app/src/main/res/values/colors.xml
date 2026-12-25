@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The logo's blue (assets/logo.svg, tool/icons.mjs). -->
+    <color name="ic_launcher_background">#2F7FD6</color>
+</resources>

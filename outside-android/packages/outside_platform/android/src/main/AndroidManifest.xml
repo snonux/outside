@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The permissions are declared by the app. -->
+    <application>
+        <receiver android:name=".OutsideWidget" android:exported="false" android:label="@string/outside_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/outside_widget"/>
+        </receiver>
+    </application>
+</manifest>
