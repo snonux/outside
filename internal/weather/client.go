@@ -115,15 +115,15 @@ func (c *Client) get(ctx context.Context, address string) (json.RawMessage, erro
 	if err != nil {
 		return nil, err
 	}
-	if status == http.StatusTooManyRequests {
-		return nil, errors.New("the weather service says: too many requests, try later")
-	}
 	if status != http.StatusOK {
 		var refusal struct {
 			Reason string `json:"reason"`
 		}
 		if json.Unmarshal(body, &refusal) == nil && refusal.Reason != "" {
 			return nil, fmt.Errorf("the weather service says: %s", clean(refusal.Reason))
+		}
+		if status == http.StatusTooManyRequests {
+			return nil, errors.New("the weather service says: too many requests, try later")
 		}
 		return nil, fmt.Errorf("the weather service answered %d", status)
 	}

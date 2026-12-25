@@ -129,7 +129,6 @@ class WeatherClient {
       throw const ServiceException('The address of the weather service is not valid');
     }
     final res = await get(uri);
-    if (res.status == 429) throw const ServiceException('The weather service says: too many requests, try later');
     Object? body;
     try {
       body = jsonDecode(res.body);
@@ -138,7 +137,8 @@ class WeatherClient {
     }
     if (res.status == 200) return body;
     final reason = body is Map ? body['reason'] : null;
-    throw ServiceException(reason is String ? 'The weather service says: ${clean(reason)}' : 'The weather service answered ${res.status}');
+    if (reason is! String && res.status == 429) throw const ServiceException('The weather service says: too many requests, try later');
+    throw ServiceException(reason is String ? 'The weather service says: ${clean(reason).replaceFirst(RegExp(r'\.$'), '')}' : 'The weather service answered ${res.status}');
   }
 
   /// Places by name; coordinates ("42.7, 23.3") are taken as they are.
