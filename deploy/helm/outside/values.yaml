@@ -22,6 +22,11 @@ persistence:
   accessModes:
     - ReadWriteOnce
 
+# Containers that must succeed before the server starts, such as a check
+# that a network volume is really mounted: on an empty directory in its
+# place the server would start with no places. The volume's name is "data".
+extraInitContainers: []
+
 # The server writes as this user and group. On a volume that cannot
 # change its owner (NFS with root squash), create the directory for it.
 user: 1000

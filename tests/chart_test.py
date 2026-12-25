@@ -35,7 +35,10 @@ pod = docs["Deployment"]
 for line in ["runAsNonRoot: true", "readOnlyRootFilesystem: true", "allowPrivilegeEscalation: false", 'drop: ["ALL"]',
              "automountServiceAccountToken: false", "claimName: weather", "{name: outside, key: password}"]:
     assert line in pod, line
-assert "OUTSIDE_FORECAST_URL" not in pod and "TRUST_PROXY" not in pod
+assert "OUTSIDE_FORECAST_URL" not in pod and "TRUST_PROXY" not in pod and "initContainers" not in pod
+
+docs = render(extraInitContainers=[{"name": "nfs-check", "image": "busybox"}])
+assert re.search(r"initContainers:\n\s+- image: busybox\n\s+name: nfs-check\n\s+containers:", docs["Deployment"])
 
 docs = render(persistence={"enabled": False}, services={"forecast": "http://meteo:8080"}, trustProxy=True,
               networkPolicy={"allowedCIDRs": ["10.1.2.3/32"]},
