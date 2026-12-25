@@ -28,7 +28,7 @@ too, one step behind.
 ![The terminal client](docs/images/terminal-page.png)
 
 ```sh
-go install ./cmd/outside    # in a clone of this repository
+go install ./cmd/outside    # in a clone of this repository; or: mage install
 outside              # the screen; ? lists the keys
 outside line         # one line for a status bar
 ```

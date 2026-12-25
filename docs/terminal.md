@@ -1,7 +1,7 @@
 # The terminal client
 
 ```sh
-go install ./cmd/outside
+go install ./cmd/outside    # or: mage install
 ```
 
 `outside` opens the screen. The first time it asks where you are.
