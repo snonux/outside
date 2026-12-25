@@ -1,0 +1,9 @@
+.git
+.github
+bin
+docs
+outside-android
+deploy
+testdata
+web/dist/*
+!web/dist/.gitkeep

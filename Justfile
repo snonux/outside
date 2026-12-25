@@ -50,7 +50,17 @@ shots dir="docs/images":
     SHOTS={{absolute_path(dir)}} go test ./internal/tui -run Shots -count=1
     node tool/ansi2png.mjs {{dir}}
     rm -f {{dir}}/*.ansi
+    montage {{dir}}/theme-*.png -resize 760x -tile 4x -geometry +8+8 -background '#808080' -colors 256 png8:{{dir}}/themes.png
+    rm -f {{dir}}/theme-*.png
     go run ./internal/fake/cmd -at 2026-05-14T08:20:00Z -dev 127.0.0.1:18580 & sleep 5; node tool/shots-web.mjs http://127.0.0.1:18580/ dev-password {{dir}}; s=$?; kill $!; exit $s
+
+# The phone screenshots of the store page, drawn by the app itself.
+android-shots:
+    cd outside-android && OUTSIDE_SHOTS=fastlane/metadata/android/en-US/images/phoneScreenshots flutter test test/shots_test.dart
+
+# Launcher and store icons from assets/logo.svg.
+icons:
+    node tool/icons.mjs
 
 # The server's image (context: the repository root).
 image:
