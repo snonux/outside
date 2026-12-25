@@ -105,6 +105,8 @@ void main() {
     for (final (from, to) in [('Alert</msgType>', 'Cancel</msgType>'), ('>Actual<', '>Test<'), ('>Met<', '>Safety<'), ('>Future<', '>Past<')]) {
       expect(parseCap(xml.replaceFirst(from, to), 42.7, 23.32), isNull, reason: to);
     }
+    final bare = xml.replaceAll(RegExp('<headline>.*?</headline>', dotAll: true), '').replaceAll(RegExp('<event>.*?</event>', dotAll: true), '<event>Issue</event>');
+    expect(parseCap(bare, 42.7, 23.32)!.title, 'Official warning');
     expect(() => parseCap('<alert><info>', 0, 0), throwsFormatException);
   });
 }

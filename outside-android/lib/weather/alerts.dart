@@ -66,11 +66,13 @@ Alert? parseCap(String xml, double lat, double lon) {
   var severity = get(info, 'severity').toLowerCase();
   if (!const ['minor', 'moderate', 'severe', 'extreme'].contains(severity)) severity = 'minor';
   final headline = clean(get(info, 'headline'));
+  final title = headline.isEmpty ? clean(get(info, 'event')) : headline;
   final web = clean(get(info, 'web'));
   final onset = _time(get(info, 'onset'));
   return Alert(
     id: clean(get(root, 'identifier')),
-    title: headline.isEmpty ? clean(get(info, 'event')) : headline,
+    // The British flood warnings are called by what happened to the message.
+    title: const ['', 'Issue', 'Update'].contains(title) ? 'Official warning' : title,
     severity: severity,
     from: onset == 0 ? _time(get(info, 'effective')) : onset,
     to: _time(get(info, 'expires')),

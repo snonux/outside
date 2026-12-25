@@ -135,6 +135,10 @@ func ParseCAP(data []byte, lat, lon float64) (alert Alert, ok bool, err error) {
 	if title == "" {
 		title = clean(info.Event)
 	}
+	// The British flood warnings are called by what happened to the message.
+	if title == "" || title == "Issue" || title == "Update" {
+		title = "Official warning"
+	}
 	web := clean(info.Web)
 	if !strings.HasPrefix(web, "https://") && !strings.HasPrefix(web, "http://") {
 		web = ""
