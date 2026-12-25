@@ -41,8 +41,8 @@ copies of `../shared` (`just shared`).
 
 ## Release
 
-The workflow in [`ci/workflows`](../ci/workflows/android-release.yml),
-once it is moved to `.github/workflows`, builds the signed APKs for a tag
+The [release workflow](../.github/workflows/android-release.yml) builds the
+signed APKs for a tag
 `android-vX.Y.Z` that matches `version` in `pubspec.yaml`, and attaches
 them to its GitHub release. [snonux/fdroid](https://github.com/snonux/fdroid)
 serves them from there. How to make the first release and later ones:

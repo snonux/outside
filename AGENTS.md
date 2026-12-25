@@ -23,7 +23,8 @@
 - `outside-android/`: the Flutter app; `packages/outside_platform` is its
   Kotlin (location, notifications, widget).
 - `deploy/helm/outside`, `image/Dockerfile`, `tests/chart_test.py`.
-- `ci/workflows/`: workflows for a person to move to `.github/workflows`.
+- `.github/workflows/android-release.yml`: builds, signs and releases the
+  Android app.
 - Releasing the app, the first time and later:
   [docs/publishing-on-fdroid.md](docs/publishing-on-fdroid.md).
 

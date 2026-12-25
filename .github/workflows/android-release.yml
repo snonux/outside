@@ -1,8 +1,6 @@
 # Release workflow for the Android app in outside-android/, from the
 # snonux/fdroid template (docs/templates/release.yml there), the same as
-# the one of the webterm app. It waits here because an agent may
-# not write workflows; it belongs in
-# .github/workflows/android-release.yml.
+# the one of the webterm app.
 #
 # The image and chart use vX.Y.Z tags, so the app uses android-vX.Y.Z. A
 # pushed android-vX.Y.Z tag, or a manual run with tag=android-vX.Y.Z, builds
