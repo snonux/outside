@@ -25,8 +25,8 @@
 - `deploy/helm/outside`, `image/Dockerfile`, `tests/chart_test.py`.
 - `.github/workflows/android-release.yml`: builds, signs and releases the
   Android app.
-- Releasing the app, the first time and later:
-  [docs/publishing-on-fdroid.md](docs/publishing-on-fdroid.md).
+- Releasing the app:
+  [outside-android/README.md](outside-android/README.md#release).
 
 ## Rules
 

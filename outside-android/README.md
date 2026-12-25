@@ -42,11 +42,25 @@ copies of `../shared` (`just shared`).
 ## Release
 
 The [release workflow](../.github/workflows/android-release.yml) builds the
-signed APKs for a tag
-`android-vX.Y.Z` that matches `version` in `pubspec.yaml`, and attaches
-them to its GitHub release. [snonux/fdroid](https://github.com/snonux/fdroid)
-serves them from there. How to make the first release and later ones:
-[docs/publishing-on-fdroid.md](../docs/publishing-on-fdroid.md).
+signed APKs for a tag `android-vX.Y.Z` that matches `version` in
+`pubspec.yaml`, and attaches them to its GitHub release.
+[snonux/fdroid](https://github.com/snonux/fdroid) serves them from there.
+
+1. Raise `version:` in `pubspec.yaml`, both the version and the number after
+   `+`, which must grow every time.
+2. Rewrite `fastlane/metadata/android/en-US/changelogs/default.txt` (at most
+   500 characters) and add the change to `../CHANGELOG.md`.
+3. When it is on `main`, start the workflow, which creates the tag itself:
+   `gh workflow run android-release.yml -R snonux/outside --ref main -f tag=android-vX.Y.Z`.
+   If it fails, start it again with the same tag once the cause is fixed. It
+   never moves a tag, so a fix in the code needs a new version.
+4. F-Droid picks the release up within six hours, or at once with
+   `gh workflow run publish.yml -R snonux/fdroid`.
+
+The signing key is the app's identity: with another one nobody can update the
+installed app. The workflow has it as the `ANDROID_*` secrets. Never make a
+second one. The general rules are in
+[releasing-apps.md](https://github.com/snonux/fdroid/blob/main/docs/releasing-apps.md).
 
 ## Dependencies
 
