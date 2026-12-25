@@ -1,0 +1,53 @@
+{
+ "about": "The scales: air quality, pollen, UV. eu: the European Air Quality Index with the bands of its 2024 revision, 20 points a band as Open-Meteo counts them. us: the US EPA index. top: the last value of a band. advice is for everybody, sensitive for people with asthma, heart or lung disease, children and older people; both are our short wording of what the EEA and the EPA say. pollen: daily means in grains/m3, the classes of MeteoSwiss; olive has no official ones and is shown as a number.",
+ "eu": {
+  "label": "European index",
+  "bands": [
+   {"key": "good", "label": "Good", "top": 20, "advice": "Clean air. Enjoy being outside.", "sensitive": "Clean air. Enjoy being outside."},
+   {"key": "fair", "label": "Fair", "top": 40, "advice": "Fine for everything outside.", "sensitive": "Fine for everything outside."},
+   {"key": "moderate", "label": "Moderate", "top": 60, "advice": "Fine for your usual activities outside.", "sensitive": "Take hard exercise easier if you notice symptoms."},
+   {"key": "poor", "label": "Poor", "top": 80, "advice": "Take hard exercise easier if your eyes or throat are sore.", "sensitive": "Keep physical effort outside low, above all with symptoms."},
+   {"key": "very_poor", "label": "Very poor", "top": 100, "advice": "Take hard exercise easier if your eyes or throat are sore.", "sensitive": "Reduce physical effort outside."},
+   {"key": "extreme", "label": "Extremely poor", "top": 100000, "advice": "Reduce physical effort outside.", "sensitive": "Avoid physical effort outside."}
+  ],
+  "alert": 60, "alert_sensitive": 40
+ },
+ "us": {
+  "label": "US index",
+  "bands": [
+   {"key": "good", "label": "Good", "top": 50, "advice": "Clean air. Enjoy being outside.", "sensitive": "Clean air. Enjoy being outside."},
+   {"key": "fair", "label": "Moderate", "top": 100, "advice": "Fine for everything outside.", "sensitive": "Take it easier if you notice symptoms."},
+   {"key": "moderate", "label": "Unhealthy for sensitive groups", "top": 150, "advice": "Fine for most people.", "sensitive": "Keep effort outside shorter and lighter."},
+   {"key": "poor", "label": "Unhealthy", "top": 200, "advice": "Reduce long or hard exercise outside.", "sensitive": "Avoid long or hard exercise outside."},
+   {"key": "very_poor", "label": "Very unhealthy", "top": 300, "advice": "Keep effort outside low, or move it indoors.", "sensitive": "Avoid physical effort outside."},
+   {"key": "extreme", "label": "Hazardous", "top": 100000, "advice": "Avoid physical effort outside.", "sensitive": "Stay indoors if you can."}
+  ],
+  "alert": 150, "alert_sensitive": 100
+ },
+ "pollutants": [
+  {"key": "pm2_5", "label": "PM2.5", "about": "Fine dust from burning: heating, traffic, wildfires. It reaches deep into the lungs."},
+  {"key": "pm10", "label": "PM10", "about": "Coarse dust: roads, building sites, desert dust."},
+  {"key": "nitrogen_dioxide", "label": "NO₂", "about": "From engines. Much higher beside a busy road."},
+  {"key": "ozone", "label": "Ozone", "about": "Made by sunlight. Highest on hot afternoons, lowest in the morning."},
+  {"key": "sulphur_dioxide", "label": "SO₂", "about": "From coal, ships and industry."}
+ ],
+ "pollen": {
+  "levels": ["None", "Low", "Moderate", "High", "Very high"],
+  "colors": ["good", "good", "moderate", "poor", "very_poor"],
+  "types": [
+   {"key": "alder_pollen", "label": "Alder", "from": [1, 11, 70, 250]},
+   {"key": "birch_pollen", "label": "Birch", "from": [1, 11, 70, 300]},
+   {"key": "grass_pollen", "label": "Grass", "from": [1, 20, 50, 150]},
+   {"key": "mugwort_pollen", "label": "Mugwort", "from": [1, 6, 15, 50]},
+   {"key": "olive_pollen", "label": "Olive", "from": []},
+   {"key": "ragweed_pollen", "label": "Ragweed", "from": [1, 6, 11, 40]}
+  ]
+ },
+ "uv": [
+  {"label": "Low", "color": "good", "top": 2, "advice": "No protection needed"},
+  {"label": "Moderate", "color": "moderate", "top": 5, "advice": "Shade at midday, sunscreen"},
+  {"label": "High", "color": "poor", "top": 7, "advice": "Shade at midday, sunscreen"},
+  {"label": "Very high", "color": "very_poor", "top": 10, "advice": "Avoid the midday sun"},
+  {"label": "Extreme", "color": "extreme", "top": 1000, "advice": "Avoid the midday sun"}
+ ]
+}

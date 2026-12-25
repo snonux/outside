@@ -1,0 +1,29 @@
+{
+ "about": "Merging two lists of places (internal/places.Merge, lib/places/places.dart). Each case must give the same result with its two sides swapped.",
+ "cases": [
+  {"name": "both sides have something the other has not",
+   "a": [{"id": "1.00,1.00", "name": "A", "lat": 1, "lon": 1, "pos": 1, "updated": 10}],
+   "b": [{"id": "2.00,2.00", "name": "B", "lat": 2, "lon": 2, "pos": 2, "updated": 20}],
+   "want": [{"id": "1.00,1.00", "name": "A", "lat": 1, "lon": 1, "pos": 1, "updated": 10}, {"id": "2.00,2.00", "name": "B", "lat": 2, "lon": 2, "pos": 2, "updated": 20}]},
+  {"name": "the later change wins",
+   "a": [{"id": "1.00,1.00", "name": "Old", "lat": 1, "lon": 1, "pos": 1, "updated": 10}],
+   "b": [{"id": "1.00,1.00", "name": "New", "lat": 1, "lon": 1, "pos": 5, "updated": 11}],
+   "want": [{"id": "1.00,1.00", "name": "New", "lat": 1, "lon": 1, "pos": 5, "updated": 11}]},
+  {"name": "a deletion spreads",
+   "a": [{"id": "1.00,1.00", "name": "A", "lat": 1, "lon": 1, "pos": 1, "updated": 10}],
+   "b": [{"id": "1.00,1.00", "name": "A", "lat": 1, "lon": 1, "pos": 1, "updated": 12, "deleted": true}],
+   "want": [{"id": "1.00,1.00", "name": "A", "lat": 1, "lon": 1, "pos": 1, "updated": 12, "deleted": true}]},
+  {"name": "added again after the deletion",
+   "a": [{"id": "1.00,1.00", "name": "A", "lat": 1, "lon": 1, "pos": 1, "updated": 12, "deleted": true}],
+   "b": [{"id": "1.00,1.00", "name": "A", "lat": 1, "lon": 1, "pos": 3, "updated": 15}],
+   "want": [{"id": "1.00,1.00", "name": "A", "lat": 1, "lon": 1, "pos": 3, "updated": 15}]},
+  {"name": "at the same moment the deletion wins",
+   "a": [{"id": "1.00,1.00", "name": "A", "lat": 1, "lon": 1, "pos": 1, "updated": 12, "deleted": true}],
+   "b": [{"id": "1.00,1.00", "name": "A", "lat": 1, "lon": 1, "pos": 1, "updated": 12}],
+   "want": [{"id": "1.00,1.00", "name": "A", "lat": 1, "lon": 1, "pos": 1, "updated": 12, "deleted": true}]},
+  {"name": "at the same moment the earlier position, then the name",
+   "a": [{"id": "1.00,1.00", "name": "B", "lat": 1, "lon": 1, "pos": 2, "updated": 12}, {"id": "2.00,2.00", "name": "Y", "lat": 2, "lon": 2, "pos": 3, "updated": 12}],
+   "b": [{"id": "1.00,1.00", "name": "C", "lat": 1, "lon": 1, "pos": 1, "updated": 12}, {"id": "2.00,2.00", "name": "X", "lat": 2, "lon": 2, "pos": 3, "updated": 12}],
+   "want": [{"id": "1.00,1.00", "name": "C", "lat": 1, "lon": 1, "pos": 1, "updated": 12}, {"id": "2.00,2.00", "name": "X", "lat": 2, "lon": 2, "pos": 3, "updated": 12}]}
+ ]
+}
