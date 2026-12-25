@@ -45,7 +45,8 @@ The workflow in [`ci/workflows`](../ci/workflows/android-release.yml),
 once it is moved to `.github/workflows`, builds the signed APKs for a tag
 `android-vX.Y.Z` that matches `version` in `pubspec.yaml`, and attaches
 them to its GitHub release. [snonux/fdroid](https://github.com/snonux/fdroid)
-serves them from there.
+serves them from there. How to make the first release and later ones:
+[docs/publishing-on-fdroid.md](../docs/publishing-on-fdroid.md).
 
 ## Dependencies
 
