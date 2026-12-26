@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { added, idOf, merged, moved, removed, restored, shown } from "../dist/places.js";
+import { added, idOf, merged, moved, removed, renamed, restored, shown } from "../dist/places.js";
 
 const list = () => ["A", "B", "C", "D"].map((name, i) => ({ id: idOf(i, 0), name, lat: i, lon: 0, pos: i + 1, updated: 100 }));
 const names = (all) => shown(all).map((p) => p.name).join("");
@@ -33,4 +33,13 @@ test("removing, bringing back, adding", () => {
 	const e = added(all, { name: "E", region: "", country: "", lat: 9, lon: 9 }, 300);
 	assert.equal(names(merged(all, [e])), "ABCDE");
 	assert.equal(added(all, { name: "again", lat: 1.001, lon: 0 }, 300), all.find((p) => p.name === "B"));
+});
+
+test("renaming keeps the place and fits what the server takes", () => {
+	const all = list();
+	const p = renamed(all, all[1], "  My\nhome ", 50);
+	assert.deepEqual([p.name, p.id, p.updated], ["My home", all[1].id, 101]);
+	assert.equal(renamed(all, all[1], " \n", 200), null);
+	assert.equal(renamed(all, all[1], "B", 200), null);
+	assert.ok(new TextEncoder().encode(renamed(all, all[1], "𓀀".repeat(99), 200).name).length <= 200);
 });

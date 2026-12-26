@@ -43,7 +43,7 @@ class Place {
 
   bool get valid => id == idOf(lat, lon) && name.isNotEmpty && lat.abs() <= 90 && lon.abs() <= 180;
 
-  Place change({double? pos, int? updated, bool? deleted}) => Place(id: id, name: name, region: region, country: country, lat: lat, lon: lon,
+  Place change({String? name, double? pos, int? updated, bool? deleted}) => Place(id: id, name: name ?? this.name, region: region, country: country, lat: lat, lon: lon,
       pos: pos ?? this.pos, updated: updated ?? this.updated, deleted: deleted ?? this.deleted);
 
   Map<String, dynamic> toJson() => {
@@ -60,6 +60,14 @@ class Place {
 }
 
 const maxPlaces = 100;
+
+/// How many characters a person's own name for a place may have: at most
+/// 200 bytes, which is what the server allows, in any script.
+const maxName = 50;
+
+/// Makes a typed name fit to be kept: one line, not too long.
+String cleanName(String name) =>
+    String.fromCharCodes(name.replaceAll(RegExp('[\u0000-\u001f\u007f-\u009f]'), ' ').trim().runes.take(maxName)).trim();
 
 /// The places with the deleted ones among them. Never changed in place.
 class PlaceList {
@@ -89,6 +97,13 @@ class PlaceList {
     final list = shown;
     if (list.length >= maxPlaces || list.any((q) => q.id == p.id)) return this;
     return put(p.change(pos: list.isEmpty ? 1 : list.last.pos + 1, deleted: false), now);
+  }
+
+  /// Gives a place a name of one's own ("Home"). It stays the same place
+  /// with the same id. The same list when nothing is left of the name.
+  PlaceList rename(Place p, String name, int now) {
+    name = cleanName(name);
+    return name.isEmpty || name == p.name ? this : put(p.change(name: name), now);
   }
 
   PlaceList remove(Place p, int now) => put(p.change(deleted: true), now);

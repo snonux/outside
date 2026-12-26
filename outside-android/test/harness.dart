@@ -110,6 +110,8 @@ class FakeServices {
               if (n.toLowerCase().startsWith(name)) {'name': n, 'admin1': region, 'country': country, 'latitude': lat, 'longitude': lon},
           ],
         };
+      case '/search':
+        body = q['q'] == 'nowhere' ? <Object>[] : readJson('../testdata/addresses.json')['answer'];
       case '/alert/area':
         if (!alertsWork) return (status: 503, body: '');
         body = [if (warning != null) 'one'];

@@ -33,6 +33,15 @@ var Places = []Place{
 	{"Tokyo", "Tokyo", "Japan", "Asia/Tokyo", 35.69, 139.69, 21, 0.45, 1},
 }
 
+// Streets are the answers of the fake address search: one far enough
+// from the town to be a place of its own, one that is not.
+var Streets = []map[string]any{
+	{"name": "Lozenets", "lat": "42.6734543", "lon": "23.3256852", "display_name": "Lozenets, Sofia, Bulgaria",
+		"address": map[string]string{"suburb": "Lozenets", "city": "Sofia", "country": "Bulgaria"}},
+	{"name": "", "lat": "42.6961", "lon": "23.3214", "display_name": "15, Vitosha Boulevard, Centre, Sofia, Bulgaria",
+		"address": map[string]string{"house_number": "15", "road": "Vitosha Boulevard", "suburb": "Centre", "city": "Sofia", "country": "Bulgaria"}},
+}
+
 func near(lat, lon float64) Place {
 	best, d := Places[0], math.Inf(1)
 	for _, p := range Places {
@@ -277,6 +286,16 @@ func Handler(now func() time.Time) http.Handler {
 			}
 		}
 		answer(w, map[string]any{"results": results})
+	})
+	// OpenStreetMap: it knows one street and one district.
+	mux.HandleFunc("GET /search", func(w http.ResponseWriter, r *http.Request) {
+		results := []map[string]any{}
+		for _, p := range Streets {
+			if strings.Contains(strings.ToLower(p["display_name"].(string)), strings.ToLower(r.URL.Query().Get("q"))) {
+				results = append(results, p)
+			}
+		}
+		answer(w, results)
 	})
 	mux.HandleFunc("GET /alert/area", func(w http.ResponseWriter, r *http.Request) {
 		// Only the first place is warned: most of the time there is no

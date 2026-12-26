@@ -64,7 +64,9 @@ Weather by [Open-Meteo.com](https://open-meteo.com/)
 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), free for
 non-commercial use. Air and pollen: CAMS ENSEMBLE data by the
 [Copernicus Atmosphere Monitoring Service](https://atmosphere.copernicus.eu/),
-by way of Open-Meteo. Places: [GeoNames](https://www.geonames.org/).
+by way of Open-Meteo. Places: [GeoNames](https://www.geonames.org/);
+streets and districts: © [OpenStreetMap](https://www.openstreetmap.org/copyright)
+contributors (ODbL).
 Official warnings: the national services, by way of KDE's
 [public alert server](https://invent.kde.org/webapps/foss-public-alert-server).
 The programs change the data: they round it, convert units and put it in

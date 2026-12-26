@@ -16,10 +16,17 @@ async function open(options) {
 	await page.click("text=Sign in");
 	return page;
 }
+// The weather of the place before is on the page until the new one is
+// there, so waiting for the weather alone would be too short.
+async function shows(page, name) {
+	await page.waitForSelector("dialog", { state: "detached" });
+	await page.waitForSelector(`.tabs [aria-current=page]:has-text("${name}")`);
+	await page.waitForSelector(".now");
+}
 async function add(page, name) {
 	await page.fill("input[type=search]", name);
 	await page.click(`.found button:has-text("${name}")`);
-	await page.waitForSelector(".now");
+	await shows(page, name);
 }
 const wide = await open({ viewport: { width: 1100, height: 900 } });
 await wide.waitForSelector(".top");
@@ -43,6 +50,22 @@ await wide.keyboard.press("p");
 await wide.click('[aria-label="Remove Lisbon"]');
 await wide.click("text=Undo");
 await wide.waitForSelector(".places >> text=Lisbon");
+await wide.fill("input[type=search]", "lozenets");
+await wide.click("text=Search streets and districts");
+await wide.waitForSelector("text=OpenStreetMap contributors");
+await wide.click('.found button:has-text("Lozenets")');
+await shows(wide, "Lozenets");
+await wide.keyboard.press("p");
+await wide.click('[aria-label="Rename Lozenets"]');
+await wide.fill('[aria-label="Name"]', "Home");
+await wide.click("text=Save");
+await wide.click('[aria-label="Remove Home"]'); // as it was, for the picture
+await wide.waitForSelector("text=Home removed");
+await wide.keyboard.press("Escape");
+await wide.click(".tabs >> text=Sofia");
+await shows(wide, "Sofia");
+await wide.keyboard.press("p");
+await wide.waitForSelector(".places");
 await wide.screenshot({ path: `${dir}/web-places.png` });
 await wide.keyboard.press("Escape");
 

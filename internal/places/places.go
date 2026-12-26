@@ -14,6 +14,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // Place is one saved place. The first of the list is home.
@@ -112,6 +113,22 @@ func (l *List) Put(p Place, now time.Time) {
 	l.All = append(l.All, p)
 }
 
+// At is the shown place that has an id, if there is one.
+func (l *List) At(id string) (Place, bool) {
+	for _, p := range l.Shown() {
+		if p.ID == id {
+			return p, true
+		}
+	}
+	return Place{}, false
+}
+
+// Same says that a place was not added because another one is there: two
+// streets of one quarter are the same place, and the weather is too.
+func Same(sought, there Place) string {
+	return fmt.Sprintf("%s is within about a kilometre of %s, which is in the list already", sought.Name, there.Name)
+}
+
 // Add puts a place at the end; one that is there already stays where it
 // is. It is false when the list is full.
 func (l *List) Add(p Place, now time.Time) bool {
@@ -130,6 +147,41 @@ func (l *List) Add(p Place, now time.Time) bool {
 	}
 	l.Put(p, now)
 	return true
+}
+
+// MaxName is how many characters a person's own name for a place may
+// have: at most 200 bytes, which is what Valid allows, in any script.
+const MaxName = 50
+
+// CleanName makes a typed name fit to be kept: one line, not too long.
+func CleanName(name string) string {
+	name = strings.TrimSpace(strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return ' '
+		}
+		return r
+	}, name))
+	if r := []rune(name); len(r) > MaxName {
+		name = strings.TrimSpace(string(r[:MaxName]))
+	}
+	return name
+}
+
+// Rename gives a place a name of one's own ("Home"). It stays the same
+// place with the same id. False: nothing is left of the name, or there
+// is no such place.
+func (l *List) Rename(id, name string, now time.Time) bool {
+	name = CleanName(name)
+	for _, p := range l.All {
+		if p.ID == id && !p.Deleted && name != "" {
+			if p.Name != name {
+				p.Name = name
+				l.Put(p, now)
+			}
+			return true
+		}
+	}
+	return false
 }
 
 // Remove marks a place as deleted.

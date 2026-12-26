@@ -12,7 +12,7 @@ import 'ui/settings_sheet.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
-    yield const LicenseEntryWithLineBreaks(['Weather and air data'], 'Open-Meteo.com, CC BY 4.0\nCAMS ENSEMBLE data by the Copernicus Atmosphere Monitoring Service\nPlaces: GeoNames, CC BY 4.0');
+    yield const LicenseEntryWithLineBreaks(['Weather and air data'], 'Open-Meteo.com, CC BY 4.0\nCAMS ENSEMBLE data by the Copernicus Atmosphere Monitoring Service\nPlaces: GeoNames, CC BY 4.0\nAddresses: OpenStreetMap contributors, ODbL');
   });
   final env = await openEnv();
   final themes = await Themes.load(rootBundle);

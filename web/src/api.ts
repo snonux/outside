@@ -65,6 +65,9 @@ export const api = {
 		return ask<Report>(`report?${q}`);
 	},
 	search: async (q: string) => (await ask<{ results: Found[] }>(`search?${new URLSearchParams({ q })}`)).results,
+	// Streets and districts, from OpenStreetMap: only when a person asks
+	// for it, never as one types (internal/weather/address.go).
+	addresses: async (q: string) => (await ask<{ results: Found[] }>(`addresses?${new URLSearchParams({ q })}`)).results,
 	// Only what has changed is sent; the answer is the whole list.
 	sync: async (changed: Place[]) => (await ask<{ places: Place[] }>("sync", { places: changed })).places,
 };

@@ -116,6 +116,7 @@ class ListNotifier extends Notifier<PlaceList> {
   }
 
   void remove(Place p) => _change(state.remove(p, _now));
+  void rename(Place p, String name) => _change(state.rename(p, name, _now));
 
   /// Takes a removal back, to where the place was.
   void restore(Place p) => _change(state.put(p, _now));

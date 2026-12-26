@@ -18,14 +18,17 @@ type Services struct {
 	Forecast string
 	Air      string
 	Search   string
+	Address  string
 	Alerts   string
 }
 
-// DefaultServices are Open-Meteo and KDE's public alert server.
+// DefaultServices are Open-Meteo, KDE's public alert server, and
+// OpenStreetMap's Nominatim for addresses.
 var DefaultServices = Services{
 	Forecast: "https://api.open-meteo.com",
 	Air:      "https://air-quality-api.open-meteo.com",
 	Search:   "https://geocoding-api.open-meteo.com",
+	Address:  "https://nominatim.openstreetmap.org",
 	Alerts:   "https://alerts.kde.org",
 }
 
@@ -39,6 +42,7 @@ func (s Services) WithDefaults() Services {
 	set(&s.Forecast, DefaultServices.Forecast)
 	set(&s.Air, DefaultServices.Air)
 	set(&s.Search, DefaultServices.Search)
+	set(&s.Address, DefaultServices.Address)
 	set(&s.Alerts, DefaultServices.Alerts)
 	return s
 }

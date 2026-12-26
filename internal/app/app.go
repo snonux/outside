@@ -90,6 +90,12 @@ func (a *App) Search(ctx context.Context, query string) ([]weather.Found, error)
 	return a.client.Search(ctx, query)
 }
 
+// Addresses looks for streets, districts and houses. See
+// weather.Client.Addresses for when it may be asked.
+func (a *App) Addresses(ctx context.Context, query string) ([]weather.Found, error) {
+	return a.client.Addresses(ctx, query)
+}
+
 // Kept is the last forecast of a place on this machine, or nil.
 func (a *App) Kept(id string) *weather.Raw {
 	data, err := os.ReadFile(a.cacheFile(id))

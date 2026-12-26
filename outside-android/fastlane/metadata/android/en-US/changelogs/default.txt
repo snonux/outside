@@ -1,1 +1,5 @@
+0.2.1
+* Rain, snow, gusts and UV are shown at the right time. Until now they were one hour late.
+* "Rain in about ... minutes" is right to the quarter of an hour, and no longer announces rain that is unlikely.
+
 See https://github.com/snonux/outside/blob/main/CHANGELOG.md

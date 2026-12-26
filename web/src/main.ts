@@ -1,9 +1,10 @@
 // The web version of Outside: the places in a row, one page for each,
 // and two buttons.
 import { api, Refused, setPassword, type Found, type Place, type Report } from "./api.js";
-import { h, icon, iconButton, sheet, toast } from "./dom.js";
+import { h, iconButton, sheet, toast } from "./dom.js";
+import { finder } from "./finder.js";
 import { page } from "./page.js";
-import { added, label, merged, moved, removed, restored, shown } from "./places.js";
+import { added, label, MAX_NAME, merged, moved, removed, renamed, restored, shown } from "./places.js";
 import * as settings from "./settings.js";
 
 const root = document.querySelector<HTMLElement>("#app")!;
@@ -39,7 +40,7 @@ function draw(problem = ""): void {
 		h("button", { type: "button", "aria-current": p === place ? "page" : null, onclick: () => show(p.id) }, p.name)));
 	const report = place && reports.get(place.id);
 	const content = report ? page(report) : place ? h("main", {}, h("p", { class: "muted wait" }, problem || "Asking for the forecast…"))
-		: h("main", { class: "empty" }, h("h1", {}, "Where are you?"), finder((f) => void add(f)));
+		: h("main", { class: "empty" }, h("h1", {}, "Where are you?"), finder((f) => void add(f), failed));
 	root.replaceChildren(h("header", { class: "top" }, tabs, iconButton("places", "Places", placesSheet), iconButton("settings", "Settings", settingsSheet)),
 		problem && report ? h("p", { class: "problem" }, problem) : "", content);
 	tabs.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
@@ -87,36 +88,23 @@ async function change(changed: Place[]): Promise<boolean> {
 
 async function add(f: Found): Promise<void> {
 	const p = added(all, f, Date.now());
-	if (await change([p])) show(p.id);
+	if (!await change([p])) return;
+	show(p.id);
+	// Two streets of one quarter are the same place, and so is the weather.
+	if (p.name !== f.name) toast(`${f.name} is within about a kilometre of ${p.name}, which is in the list already`);
 }
 
-// finder is the search for a place, as one types.
-function finder(take: (f: Found) => void): HTMLElement {
-	const list = h("ul", { class: "found" });
-	let timer = 0;
-	let results: Found[] = [];
-	const input = h("input", { type: "search", placeholder: "Name of a place", "aria-label": "Find a place", autocomplete: "off", oninput: () => {
-		clearTimeout(timer);
-		timer = window.setTimeout(search, 250);
-	} });
-	const search = async () => {
-		const q = input.value.trim();
-		if (q.length < 2) return list.replaceChildren();
-		try {
-			results = await api.search(q);
-		} catch (e) {
-			return failed(e);
-		}
-		if (q !== input.value.trim()) return;
-		list.replaceChildren(...results.map((f) => h("li", {}, h("button", { type: "button", onclick: () => take(f) }, h("b", {}, f.name), h("span", { class: "muted" }, label(f))))));
-		if (results.length === 0) list.append(h("li", { class: "muted" }, "Nothing by that name."));
-	};
-	const here = "geolocation" in navigator && isSecureContext && h("button", { type: "button", class: "plain", onclick: () => navigator.geolocation.getCurrentPosition(
-		(p) => take({ name: "Here", region: "", country: "", lat: Math.round(p.coords.latitude * 100) / 100, lon: Math.round(p.coords.longitude * 100) / 100 }),
-		() => toast("The browser does not say where you are"), { timeout: 15000, maximumAge: 600000 }) }, icon("here"), "Where I am now");
-	const form = h("form", { class: "finder", onsubmit: (e) => { e.preventDefault(); if (results[0]) take(results[0]); } }, input, here, list);
-	setTimeout(() => input.focus());
-	return form;
+// nameSheet asks for a name of one's own for a place.
+function nameSheet(p: Place, done: () => void): void {
+	const { body, close } = sheet(`Rename ${p.name}`);
+	const input = h("input", { type: "text", value: p.name, maxlength: MAX_NAME, "aria-label": "Name", autocomplete: "off", required: true });
+	body.append(h("form", { class: "finder", onsubmit: (e) => {
+		e.preventDefault();
+		const q = renamed(all, p, input.value, Date.now());
+		close();
+		if (q) void change([q]).then(done);
+	} }, input, h("button", { type: "submit", class: "primary" }, "Save")));
+	input.select();
 }
 
 function placesSheet(): void {
@@ -125,12 +113,13 @@ function placesSheet(): void {
 	const fill = () => list.replaceChildren(...shown(all).map((p, i) => h("li", {},
 		h("button", { type: "button", class: "plain", onclick: () => { close(); show(p.id); } }, h("b", {}, p.name), h("span", { class: "muted" }, label(p))),
 		i > 0 && iconButton("up", `Move ${p.name} up`, () => void change(moved(all, i, i - 1, Date.now())).then(fill)),
+		iconButton("pencil", `Rename ${p.name}`, () => nameSheet(p, fill)),
 		iconButton("trash", `Remove ${p.name}`, () => void change([removed(all, p, Date.now())]).then((ok) => {
 			fill();
 			if (ok) toast(`${p.name} removed`, { label: "Undo", run: () => void change([restored(all, p, Date.now())]).then(() => { fill(); if (!document.querySelector("dialog[open]")) draw(); }) });
 		})))));
 	fill();
-	body.append(finder((f) => { close(); void add(f); }), list);
+	body.append(finder((f) => { close(); void add(f); }, failed), list);
 }
 
 function settingsSheet(): void {

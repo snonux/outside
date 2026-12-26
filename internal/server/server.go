@@ -94,7 +94,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/info", s.private(s.info))
 	mux.HandleFunc("POST /api/sync", s.private(s.sync))
 	mux.HandleFunc("GET /api/report", s.private(s.report))
-	mux.HandleFunc("GET /api/search", s.private(s.search))
+	mux.HandleFunc("GET /api/search", s.private(s.find(s.client.Search)))
+	mux.HandleFunc("GET /api/addresses", s.private(s.find(s.client.Addresses)))
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) { fail(w, http.StatusNotFound, "there is no such request") })
 	return headers(mux)
 }
@@ -290,21 +291,24 @@ func (s *Server) entry(id string) *entry {
 	return e
 }
 
-func (s *Server) search(w http.ResponseWriter, r *http.Request) {
-	query := r.URL.Query().Get("q")
-	if len(query) > 200 {
-		fail(w, http.StatusBadRequest, "that is too long for the name of a place")
-		return
+// find answers with what one of the two searches finds.
+func (s *Server) find(search func(context.Context, string) ([]weather.Found, error)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		query := r.URL.Query().Get("q")
+		if len(query) > 200 {
+			fail(w, http.StatusBadRequest, "that is too long for the name of a place")
+			return
+		}
+		found, err := search(r.Context(), query)
+		if err != nil {
+			fail(w, http.StatusBadGateway, err.Error())
+			return
+		}
+		if found == nil {
+			found = []weather.Found{}
+		}
+		reply(w, map[string]any{"results": found})
 	}
-	found, err := s.client.Search(r.Context(), query)
-	if err != nil {
-		fail(w, http.StatusBadGateway, err.Error())
-		return
-	}
-	if found == nil {
-		found = []weather.Found{}
-	}
-	reply(w, map[string]any{"results": found})
 }
 
 func reply(w http.ResponseWriter, v any) {

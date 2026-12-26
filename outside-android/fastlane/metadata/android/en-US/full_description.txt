@@ -10,8 +10,8 @@ Is it a good moment to go out? Outside answers that first: the weather now, when
 * 20 colour themes, or light and dark as the phone is.
 * Works offline with the last forecast.
 
-There is no account, no advertising and no tracking. The app asks the weather services directly and sends them the coordinates of a place, rounded to about a kilometre. "Where I am" uses Android's own approximate location and no Google services.
+There is no account, no advertising and no tracking. The app asks the weather services directly and sends them the coordinates of a place, rounded to about a kilometre. An address you type goes to OpenStreetMap only when you tap "Search streets and districts". "Where I am" uses Android's own approximate location and no Google services.
 
 If you like, run your own Outside server: then the phone, the terminal program and the web page share one list of places. The app needs it for nothing else.
 
-Weather and air data by Open-Meteo.com (CC BY 4.0) and CAMS ENSEMBLE; warnings by KDE's public alert server; places by GeoNames. The air data is calculated by models for an area, not measured in your street.
+Weather and air data by Open-Meteo.com (CC BY 4.0) and CAMS ENSEMBLE; warnings by KDE's public alert server; places by GeoNames and © OpenStreetMap contributors. The air data is calculated by models for an area, not measured in your street.

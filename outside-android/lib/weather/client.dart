@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'address.dart';
 import 'alerts.dart';
 import 'report.dart';
 
@@ -41,13 +42,14 @@ Future<({int status, String body})> httpGet(Uri uri) async {
 
 /// The addresses of the services, each a setting.
 class Services {
-  const Services({this.forecast = '', this.air = '', this.search = '', this.alerts = ''});
-  final String forecast, air, search, alerts;
+  const Services({this.forecast = '', this.air = '', this.search = '', this.address = '', this.alerts = ''});
+  final String forecast, air, search, address, alerts;
 
   static const defaults = Services(
     forecast: 'https://api.open-meteo.com',
     air: 'https://air-quality-api.open-meteo.com',
     search: 'https://geocoding-api.open-meteo.com',
+    address: 'https://nominatim.openstreetmap.org',
     alerts: 'https://alerts.kde.org',
   );
 
@@ -60,6 +62,7 @@ class Services {
         forecast: _or(forecast, defaults.forecast),
         air: _or(air, defaults.air),
         search: _or(search, defaults.search),
+        address: _or(address, defaults.address),
         alerts: _or(alerts, defaults.alerts),
       );
 }
@@ -154,6 +157,23 @@ class WeatherClient {
         Found(clean(p['name'] as String), p['admin1'] == p['name'] ? '' : clean(p['admin1'] as String? ?? ''),
             clean(p['country'] as String? ?? ''), (p['latitude'] as num).toDouble(), (p['longitude'] as num).toDouble()),
     ];
+  }
+
+  /// Finds what [search] does not know: streets, houses and districts.
+  /// It asks OpenStreetMap, whose rules allow no search as one types
+  /// (https://operations.osmfoundation.org/policies/nominatim/), and what
+  /// is typed may be somebody's home: only when a person asks for it.
+  Future<List<Found>> addresses(String query) async {
+    query = query.trim();
+    if (query.length < 3) return const [];
+    try {
+      return parseAddresses(
+          await _json('${services.address}/search?format=jsonv2&addressdetails=1&limit=8&accept-language=en&q=${Uri.encodeQueryComponent(query)}'));
+    } on ServiceException catch (e) {
+      throw ServiceException(e.message.replaceFirst('weather service', 'address search'));
+    } on TypeError {
+      throw const ServiceException('The address search sent something unreadable');
+    }
   }
 }
 

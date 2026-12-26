@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:outside/places/places.dart';
+import 'package:outside/weather/address.dart';
 import 'package:outside/weather/alerts.dart';
 import 'package:outside/weather/report.dart';
 import 'harness.dart';
@@ -95,6 +96,21 @@ void main() {
       expect(PlaceList.merge(a, b), want, reason: c['name'] as String);
       expect(PlaceList.merge(b, a), want, reason: c['name'] as String);
     }
+  });
+
+  test('addresses', () {
+    final f = readJson('../testdata/addresses.json');
+    final got = [for (final p in parseAddresses(f['answer'])) {'name': p.name, 'region': p.region, 'country': p.country, 'lat': p.lat, 'lon': p.lon}];
+    expect(got, f['want']);
+  });
+
+  test('a name of one\'s own', () {
+    final p = Place.at('Sofia', '', '', 42.7, 23.32);
+    final list = const PlaceList().add(p, 1000);
+    final q = list.rename(list.shown.first, '  My\nhome ', 500).shown.first;
+    expect((q.name, q.id, q.updated), ('My home', p.id, 1001));
+    expect(identical(list.rename(list.shown.first, ' \n', 2000), list), isTrue);
+    expect(utf8.encode(cleanName('𓀀' * 99)).length, lessThanOrEqualTo(200));
   });
 
   test('a warning', () {
