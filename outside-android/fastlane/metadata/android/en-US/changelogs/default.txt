@@ -1,6 +1,5 @@
-0.2.0
-* More precise than a town: "Search streets and districts" finds addresses with OpenStreetMap. It is asked only when you tap it.
-* Call a place as you like, for example "Home": the pencil in the list.
-* Keep the spot where you are as a place.
+0.2.1
+* Rain, snow, gusts and UV are shown at the right time. Until now they were one hour late.
+* "Rain in about ... minutes" is right to the quarter of an hour, and no longer announces rain that is unlikely.
 
 See https://github.com/snonux/outside/blob/main/CHANGELOG.md

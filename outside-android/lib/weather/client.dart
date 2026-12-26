@@ -100,7 +100,7 @@ class WeatherClient {
         .catchError((Object _) => null);
     final alerts = _alerts(lat, lon).then<List<Alert>?>((a) => a).catchError((Object _) => null);
     final forecast = await _json('${services.forecast}/v1/forecast?${_where(lat, lon)}&past_days=1&forecast_days=10&current=$_current'
-        '&hourly=$_hourly&daily=$_daily&minutely_15=precipitation&forecast_minutely_15=8');
+        '&hourly=$_hourly&daily=$_daily&minutely_15=precipitation&forecast_minutely_15=9');
     if (forecast is! Map<String, dynamic>) throw const ServiceException('The weather service sent something unreadable');
     final warned = await alerts;
     return Raw(

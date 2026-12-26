@@ -8,8 +8,8 @@ The apps work without it.
 Build the image and push it to a registry your cluster reads:
 
 ```sh
-podman build -f image/Dockerfile -t registry.example.org/outside:0.2.0 .
-podman push registry.example.org/outside:0.2.0
+podman build -f image/Dockerfile -t registry.example.org/outside:0.2.1 .
+podman push registry.example.org/outside:0.2.1
 ```
 
 The password (12 characters or more) goes into a Secret that the chart
@@ -26,7 +26,7 @@ helm upgrade --install outside deploy/helm/outside -n outside -f my-values.yaml
 ```yaml
 image:
   repository: registry.example.org/outside
-  tag: 0.2.0
+  tag: 0.2.1
 secret:
   existingSecret: outside
 trustProxy: true

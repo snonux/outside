@@ -110,6 +110,9 @@ func (b *builder) dayWord(unix int64) string {
 }
 
 // soon says when the rain begins or ends, if it does within two hours.
+// A quarter's rain fell in the 15 minutes before its time. It counts only
+// in an hour in which rain is likely, so that this and the headline do
+// not contradict each other.
 func (b *builder) soon() Soon {
 	out := Soon{Rain: []float64{}}
 	q := b.f.Quarters
@@ -117,18 +120,19 @@ func (b *builder) soon() Soon {
 	first := true
 	wetNow := false
 	for i, t := range times {
-		if t == nil || int64(*t)+900 <= b.now {
+		if t == nil || int64(*t) <= b.now {
 			continue
 		}
 		v := q.or0("precipitation", i)
 		out.Rain = append(out.Rain, v)
-		is := v >= wetRain
+		start := int64(*t) - 900
+		is := v >= wetRain && b.likely(start)
 		if first {
 			first, wetNow = false, is
 			continue
 		}
 		if out.Text == "" && is != wetNow {
-			minutes := max(5, int(math.Round(float64(int64(*t)-b.now)/300))*5)
+			minutes := max(5, int(math.Round(float64(start-b.now)/300))*5)
 			out.Text = fmt.Sprintf("Rain in about %d minutes", minutes)
 			if wetNow {
 				out.Text = fmt.Sprintf("Rain stops in about %d minutes", minutes)
@@ -139,6 +143,16 @@ func (b *builder) soon() Soon {
 		}
 	}
 	return out
+}
+
+// likely says whether rain is, in the hour a time is in.
+func (b *builder) likely(unix int64) bool {
+	for _, h := range b.metric {
+		if h.Time <= unix && unix < h.Time+3600 {
+			return h.Prob >= wetProb
+		}
+	}
+	return false
 }
 
 // comparedTo is today's high against yesterday's.

@@ -103,7 +103,7 @@ func (c *Client) Fetch(ctx context.Context, lat, lon float64, now time.Time) (*R
 	}()
 	forecast, err := c.get(ctx, c.Services.Forecast+"/v1/forecast?"+where(lat, lon)+
 		"&past_days=1&forecast_days=10&current="+currentVars+"&hourly="+hourlyVars+"&daily="+dailyVars+
-		"&minutely_15=precipitation&forecast_minutely_15=8")
+		"&minutely_15=precipitation&forecast_minutely_15=9")
 	<-done
 	<-done
 	if err != nil {

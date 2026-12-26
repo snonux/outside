@@ -57,6 +57,9 @@ the place is there already instead of keeping it twice.
   service gives local midnights with today's offset, which is an hour off
   after the clocks change; days are therefore told by the middle of the
   night, not by its start.
+- Rain, probability, snow, gusts and UV stand at the **end** of their
+  hour (or quarter) in the service's answer. A report shows them at the
+  hour's beginning, together with the weather code made from them.
 - **Warnings** come from KDE's FOSS Public Alert Server as CAP messages.
   If that fails, every client says "official warnings could not be asked
   for". Silence would be taken for safety.

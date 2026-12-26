@@ -176,11 +176,31 @@ func TestBest(t *testing.T) {
 	}
 }
 
+// The service gives the rain of an hour at its end.
+func TestRainStandsAtTheEndOfItsHour(t *testing.T) {
+	v := func(values ...float64) (out []*float64) {
+		for _, x := range values {
+			out = append(out, &x)
+		}
+		return out
+	}
+	h := series{"precipitation": v(0, 0, 2), "temperature_2m": v(10, 11, 12)}
+	if got := during(h, "precipitation", 1); got != 2 {
+		t.Errorf("rain of hour 1 is taken from %d, want 2", got)
+	}
+	if got := during(h, "precipitation", 2); got != 2 {
+		t.Errorf("the last hour has only itself, got %d", got)
+	}
+	if got := during(h, "temperature_2m", 1); got != 1 {
+		t.Errorf("the temperature is that of the moment, got %d", got)
+	}
+}
+
 func TestSoon(t *testing.T) {
 	q := func(values ...float64) series {
 		s := series{}
 		for i, v := range values {
-			at := float64(1778745600 + i*900)
+			at := float64(1778745600 + (i+1)*900) // the end of the quarter
 			s["time"] = append(s["time"], &at)
 			s["precipitation"] = append(s["precipitation"], &v)
 		}
@@ -196,12 +216,17 @@ func TestSoon(t *testing.T) {
 		{q(0.4, 0.4), ""},
 		{q(), ""},
 	} {
-		b := hoursOf(func(int, *Hour) {})
+		b := hoursOf(func(_ int, h *Hour) { h.Prob = 80 })
 		b.r.Current.Temp = 12
 		b.f.Quarters = c.q
 		if got := b.soon().Text; got != c.want {
 			t.Errorf("got %q, want %q", got, c.want)
 		}
+	}
+	b := hoursOf(func(_ int, h *Hour) { h.Prob = 20 })
+	b.f.Quarters = q(0, 0, 0.3, 0.3)
+	if got := b.soon().Text; got != "" {
+		t.Errorf("rain that is not likely: got %q, want nothing", got)
 	}
 }
 
