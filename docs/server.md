@@ -8,8 +8,8 @@ The apps work without it.
 Build the image and push it to a registry your cluster reads:
 
 ```sh
-podman build -f image/Dockerfile -t registry.example.org/outside:0.2.1 .
-podman push registry.example.org/outside:0.2.1
+podman build -f image/Dockerfile -t registry.example.org/outside:0.3.0 .
+podman push registry.example.org/outside:0.3.0
 ```
 
 The password (12 characters or more) goes into a Secret that the chart
@@ -26,7 +26,7 @@ helm upgrade --install outside deploy/helm/outside -n outside -f my-values.yaml
 ```yaml
 image:
   repository: registry.example.org/outside
-  tag: 0.2.1
+  tag: 0.3.0
 secret:
   existingSecret: outside
 trustProxy: true
@@ -59,6 +59,22 @@ get through. The server checks the password itself and slows down
 guessing. With `trustProxy` it counts wrong guesses for each client and
 not for the ingress.
 
+## Official measuring stations
+
+The page shows citizens' sensors without further ado. For the official
+stations get a [free token](https://aqicn.org/data-platform/token/) of
+your own, put it into the same Secret and name its key:
+
+```sh
+kubectl -n outside patch secret outside -p '{"stringData": {"waqi": "..."}}'
+```
+
+```yaml
+secret:
+  existingSecret: outside
+  officialTokenKey: waqi
+```
+
 ## Without Kubernetes
 
 ```sh
@@ -71,7 +87,9 @@ podman run -d -p 127.0.0.1:8080:8080 -v outside:/data -e OUTSIDE_PASSWORD=... ou
 | `OUTSIDE_DATA` | where the list of places is, `/data` |
 | `OUTSIDE_LISTEN` | `:8080` |
 | `OUTSIDE_TRUST_PROXY` | `true`: take a client's address from `X-Real-Ip` |
-| `OUTSIDE_FORECAST_URL`, `_AIR_URL`, `_SEARCH_URL`, `_ADDRESS_URL`, `_ALERTS_URL` | other services, such as an Open-Meteo or (for addresses) a Nominatim of your own |
+| `OUTSIDE_FORECAST_URL`, `_AIR_URL`, `_SEARCH_URL`, `_ADDRESS_URL`, `_ALERTS_URL`, `_SENSORS_URL`, `_OFFICIAL_URL` | other services, such as an Open-Meteo or (for addresses) a Nominatim of your own |
+| `OUTSIDE_TILES_URL` | the pictures of the map, with `{z}`, `{x}` and `{y}`; without it OpenStreetMap's |
+| `OUTSIDE_WAQI_TOKEN` | your token for aqicn.org: with it the page offers the official stations. Never sent to a browser |
 
 There is one file to back up, `/data/places.json`, and each app has a
 copy of it.

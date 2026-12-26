@@ -6,6 +6,7 @@ import { finder } from "./finder.js";
 import { page } from "./page.js";
 import { added, label, MAX_NAME, merged, moved, removed, renamed, restored, shown } from "./places.js";
 import * as settings from "./settings.js";
+import { stationsSheet } from "./stations.js";
 
 const root = document.querySelector<HTMLElement>("#app")!;
 let all: Place[] = [];
@@ -39,7 +40,7 @@ function draw(problem = ""): void {
 	const tabs = h("nav", { class: "tabs", "aria-label": "Places" }, ...shown(all).map((p) =>
 		h("button", { type: "button", "aria-current": p === place ? "page" : null, onclick: () => show(p.id) }, p.name)));
 	const report = place && reports.get(place.id);
-	const content = report ? page(report) : place ? h("main", {}, h("p", { class: "muted wait" }, problem || "Asking for the forecast…"))
+	const content = report ? page(report, () => stationsSheet(place!, () => { reports.delete(place!.id); void load(); })) : place ? h("main", {}, h("p", { class: "muted wait" }, problem || "Asking for the forecast…"))
 		: h("main", { class: "empty" }, h("h1", {}, "Where are you?"), finder((f) => void add(f), failed));
 	root.replaceChildren(h("header", { class: "top" }, tabs, iconButton("places", "Places", placesSheet), iconButton("settings", "Settings", settingsSheet)),
 		problem && report ? h("p", { class: "problem" }, problem) : "", content);
@@ -58,7 +59,7 @@ async function load(fresh = false): Promise<void> {
 	const place = current();
 	if (!place) return;
 	const mine = ++request;
-	const options = settings.options();
+	const options = settings.options(place.id);
 	if (fresh) options.set("fresh", "1");
 	try {
 		const r = await api.report(place, options);
@@ -141,7 +142,8 @@ function settingsSheet(): void {
 		} }, t.label, h("span", { class: "dots" }, ...(c ? [c.accent, c.good, c.moderate, c.very_poor] : []).map((color) => h("i", { "--dot": color }))));
 	}));
 	fill();
-	body.append(choice("units"), choice("index"), sensitive, h("h3", {}, "Theme"), swatches,
+	const sources = ["model", "air", "pick"].filter((key) => settings.CHOICES[key]).map(choice);
+	body.append(choice("units"), choice("index"), sensitive, ...sources, h("h3", {}, "Theme"), swatches,
 		h("button", { type: "button", class: "plain", onclick: () => { setPassword(""); all = []; reports.clear(); close(); signIn(""); } }, "Sign out"));
 }
 
@@ -175,6 +177,9 @@ async function start(): Promise<void> {
 		root.replaceChildren(h("main", {}, h("p", { class: "wait" }, message(e)), h("button", { type: "button", class: "primary", onclick: () => void start() }, "Try again")));
 		return;
 	}
+	try {
+		await settings.loadSources((await api.info()).official);
+	} catch { /* then the sources are the automatic ones, and not to be chosen */ }
 	draw();
 	await load();
 }

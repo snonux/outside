@@ -39,6 +39,8 @@ func (m *Model) key(msg tea.KeyMsg) tea.Cmd {
 	switch m.mode {
 	case modePlaces:
 		return m.placesKey(msg.String())
+	case modeDevices:
+		return m.devicesKey(msg.String())
 	case modeTheme:
 		return m.themeKey(msg.String())
 	case modeHelp:
@@ -100,27 +102,10 @@ func (m *Model) viewKey(key string) tea.Cmd {
 	}
 	counted := m.count != ""
 	n := m.times()
+	if m.moveKey(key, n, counted) {
+		return nil
+	}
 	switch key {
-	case "l", "right":
-		m.toHour(m.hour + n)
-	case "h", "left":
-		m.toHour(m.hour - n)
-	case "w":
-		m.toHour(m.hour + 6*n)
-	case "b":
-		m.toHour(m.hour - 6*n)
-	case "j", "down":
-		m.down(n)
-	case "k", "up":
-		m.down(-n)
-	case "0", "^", "home":
-		m.dayEdge(false)
-	case "$", "end":
-		m.dayEdge(true)
-	case "gg", "n":
-		m.toHour(0)
-	case "G":
-		m.lastDay(counted, n)
 	case "gt", "tab", "L":
 		if counted && key == "gt" {
 			return m.show(min(n, len(m.places)) - 1) // vim's 3gt: the third
@@ -132,6 +117,8 @@ func (m *Model) viewKey(key string) tea.Cmd {
 		m.toggle(panelHour)
 	case "a":
 		m.toggle(panelAir)
+	case "M":
+		return m.openDevices()
 	case "W":
 		m.toggle(panelAlerts)
 	case "r":
@@ -154,6 +141,35 @@ func (m *Model) viewKey(key string) tea.Cmd {
 		return tea.Quit
 	}
 	return nil
+}
+
+// moveKey is a step in time. False: the key is none.
+func (m *Model) moveKey(key string, n int, counted bool) bool {
+	switch key {
+	case "l", "right":
+		m.toHour(m.hour + n)
+	case "h", "left":
+		m.toHour(m.hour - n)
+	case "w":
+		m.toHour(m.hour + 6*n)
+	case "b":
+		m.toHour(m.hour - 6*n)
+	case "j", "down":
+		m.down(n)
+	case "k", "up":
+		m.down(-n)
+	case "0", "^", "home":
+		m.dayEdge(false)
+	case "$", "end":
+		m.dayEdge(true)
+	case "gg", "n":
+		m.toHour(0)
+	case "G":
+		m.lastDay(counted, n)
+	default:
+		return false
+	}
+	return true
 }
 
 func (m *Model) toggle(p panel) {
@@ -610,6 +626,10 @@ var commands = []struct {
 	{"theme", "[NAME]", "the colours", config.Choices["theme"]},
 	{"units", "", "metric, metric-ms, uk or us", config.Choices["units"]},
 	{"air", "", "the air index: auto, eu or us", config.Choices["air_index"]},
+	{"source", "", "where the air is from: a model, or devices that measure", config.Choices["air_source"]},
+	{"pick", "", "of the devices nearby take the median or the nearest", config.Choices["air_pick"]},
+	{"devices", "", "those that measure the air around here", nil},
+	{"model", "", "the weather model", config.Choices["weather_model"]},
 	{"sensitive", "", "advice for asthma, heart or lung disease: yes or no", []string{"yes", "no"}},
 	{"server", "[URL]", "keep the places in step with a server; off forgets it", []string{"off"}},
 	{"sync", "", "do that now", nil},
@@ -701,6 +721,23 @@ func (m *Model) command(line string) tea.Cmd {
 		return m.rm(arg)
 	case "name", "rename":
 		return m.rename(arg)
+	case "devices":
+		return m.openDevices()
+	case "server":
+		return m.server(arg)
+	case "sync":
+		return m.sync(true)
+	case "r", "refresh", "e", "e!":
+		return m.load(true)
+	default:
+		return m.setting(name, arg)
+	}
+	return nil
+}
+
+// setting is a command that changes one.
+func (m *Model) setting(name, arg string) tea.Cmd {
+	switch name {
 	case "theme", "colo", "colorscheme":
 		if arg == "" {
 			m.openThemes()
@@ -711,14 +748,14 @@ func (m *Model) command(line string) tea.Cmd {
 		m.set("units", arg)
 	case "air":
 		m.set("air_index", arg)
+	case "source":
+		return m.setSource("air_source", arg)
+	case "pick":
+		m.set("air_pick", arg)
+	case "model":
+		return m.setSource("weather_model", arg)
 	case "sensitive":
 		m.set("sensitive", arg)
-	case "server":
-		return m.server(arg)
-	case "sync":
-		return m.sync(true)
-	case "r", "refresh", "e", "e!":
-		return m.load(true)
 	default:
 		m.fail("There is no command " + name + "; ? lists them")
 	}
@@ -757,6 +794,15 @@ func (m *Model) set(key, value string) {
 	m.setTheme(m.app.Config.Get("theme"))
 	m.buildAll()
 	m.say(strings.ReplaceAll(key, "_", " ") + ": " + value)
+}
+
+// setSource is a setting for which the services have to be asked anew.
+func (m *Model) setSource(key, value string) tea.Cmd {
+	m.set(key, value)
+	if m.failed {
+		return nil
+	}
+	return m.load(false)
 }
 
 func (m *Model) server(address string) tea.Cmd {

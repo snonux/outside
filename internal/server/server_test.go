@@ -41,7 +41,7 @@ func start(t *testing.T) *world {
 		services.ServeHTTP(rw, r)
 	}))
 	t.Cleanup(up.Close)
-	s, err := New(Config{Password: password, Data: t.TempDir(), Now: clock, Services: weather.Services{Forecast: up.URL, Air: up.URL, Search: up.URL, Address: up.URL, Alerts: up.URL}})
+	s, err := New(Config{Password: password, Data: t.TempDir(), Now: clock, Services: weather.Services{Forecast: up.URL, Air: up.URL, Search: up.URL, Address: up.URL, Alerts: up.URL, Sensors: up.URL, Official: up.URL, Token: "token"}, Tiles: up.URL + "/tile/{z}/{x}/{y}.png"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,7 +65,7 @@ func (w *world) get(path, pass string) (int, string) {
 
 func TestPasswordIsNeeded(t *testing.T) {
 	w := start(t)
-	for _, path := range []string{"/api/info", "/api/report?lat=1&lon=1", "/api/search?q=Sofia", "/api/addresses?q=Lozenets"} {
+	for _, path := range []string{"/api/info", "/api/report?lat=1&lon=1", "/api/search?q=Sofia", "/api/addresses?q=Lozenets", "/api/stations?box=1,1,2,2", "/api/station?id=sensors:1", "/api/tile/1/1/1"} {
 		if code, _ := w.get(path, ""); code != 401 {
 			t.Errorf("%s: %d", path, code)
 		}
@@ -160,5 +160,47 @@ func TestAddresses(t *testing.T) {
 	}
 	if code, _ := w.get("/api/addresses?q="+strings.Repeat("x", 201), password); code != 400 {
 		t.Errorf("too long: %d", code)
+	}
+}
+
+func TestSources(t *testing.T) {
+	w := start(t)
+	for query, want := range map[string]string{
+		"":                             `"measured":false`,
+		"&air=sensors":                 "the middle of 5 devices",
+		"&air=sensors&pick=nearest":    "away by Sensor 101",
+		"&station=official:1":          "by Park, Sofia",
+		"&model=ecmwf":                 `"model":"ECMWF"`,
+		"&model=../../etc&station=x:y": `"model":""`,
+	} {
+		if code, body := w.get("/api/report?lat=42.7&lon=23.32"+query, password); code != 200 || !strings.Contains(body, want) {
+			t.Errorf("%s: %d, no %s", query, code, want)
+		}
+	}
+	if code, body := w.get("/api/stations?network=sensors&box=42.6,23.2,42.8,23.4", password); code != 200 || strings.Count(body, `"id"`) != 8 || !strings.Contains(body, `"band":"`) {
+		t.Errorf("%d %s", code, body)
+	}
+	for _, box := range []string{"", "42.6,23.2,42.8", "1,2,60,70"} {
+		if code, _ := w.get("/api/stations?network=sensors&box="+box, password); code == 200 {
+			t.Errorf("box %q was answered", box)
+		}
+	}
+	if code, body := w.get("/api/station?id=official:1", password); code != 200 || !strings.Contains(body, `"nitrogen_dioxide"`) {
+		t.Errorf("%d %s", code, body)
+	}
+	if code, _ := w.get("/shared/sources.json", ""); code != 200 {
+		t.Error("the page cannot show what there is to choose")
+	}
+}
+
+func TestTiles(t *testing.T) {
+	w := start(t)
+	if code, body := w.get("/api/tile/12/2313/1510", password); code != 200 || !strings.HasPrefix(body, "\x89PNG") {
+		t.Errorf("%d", code)
+	}
+	for _, path := range []string{"0/1/0", "20/1/1", "-1/0/0", "a/b/c", "3/1/9"} {
+		if code, _ := w.get("/api/tile/"+path, password); code == 200 {
+			t.Errorf("%s is no part of the map", path)
+		}
 	}
 }

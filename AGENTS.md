@@ -4,11 +4,13 @@
 
 - `shared/`: what all clients have in common: `themes.json` (written by
   `tool/themes.py`, never by hand), `codes.json` (weather codes),
-  `health.json` (air, pollen and UV scales with their advice). Go embeds
+  `health.json` (air, pollen and UV scales with their advice),
+  `sources.json` (the models and networks to choose from). Go embeds
   it; the Android app has copies (`just shared`).
 - `internal/weather`: the core. `client.go` asks the services,
   `alerts.go` reads warnings, `report.go` and `words.go` make the report
-  a screen shows. `outside-android/lib/weather` is the same in Dart.
+  a screen shows, `stations.go` and `measure.go` bring in what devices
+  measure. `outside-android/lib/weather` is the same in Dart.
 - `internal/places`: the list and the merge of two lists; in Dart
   `lib/places/places.dart`.
 - `internal/tui`, `internal/cli`, `internal/app`, `internal/config`,

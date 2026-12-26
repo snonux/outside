@@ -260,23 +260,25 @@ func Warning(lat, lon float64, now time.Time) string {
 		stamp(2), stamp(8), lat-1, lon-1, lat-1, lon+1, lat+1, lon+1, lat+1, lon-1, lat-1, lon-1)
 }
 
-// Handler serves all four services at one address. now is asked at each
+func answer(w http.ResponseWriter, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+func asked(r *http.Request, name string) float64 {
+	v, _ := strconv.ParseFloat(r.URL.Query().Get(name), 64)
+	return v
+}
+
+// Handler serves all the services at one address. now is asked at each
 // request, so a test can stop the time.
 func Handler(now func() time.Time) http.Handler {
 	mux := http.NewServeMux()
-	answer := func(w http.ResponseWriter, v any) {
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(v)
-	}
-	number := func(r *http.Request, name string) float64 {
-		v, _ := strconv.ParseFloat(r.URL.Query().Get(name), 64)
-		return v
-	}
 	mux.HandleFunc("GET /v1/forecast", func(w http.ResponseWriter, r *http.Request) {
-		answer(w, Forecast(number(r, "latitude"), number(r, "longitude"), now()))
+		answer(w, ofModel(Forecast(asked(r, "latitude"), asked(r, "longitude"), now()), r.URL.Query().Get("models")))
 	})
 	mux.HandleFunc("GET /v1/air-quality", func(w http.ResponseWriter, r *http.Request) {
-		answer(w, Air(number(r, "latitude"), number(r, "longitude"), now()))
+		answer(w, ofModel(Air(asked(r, "latitude"), asked(r, "longitude"), now()), r.URL.Query().Get("domains")))
 	})
 	mux.HandleFunc("GET /v1/search", func(w http.ResponseWriter, r *http.Request) {
 		results := []map[string]any{}
@@ -297,10 +299,21 @@ func Handler(now func() time.Time) http.Handler {
 		}
 		answer(w, results)
 	})
+	stations(mux, now)
+	mux.HandleFunc("GET /tile/{z}/{x}/{y}", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "image/png")
+		_, _ = w.Write(ground)
+	})
+	alerts(mux, now)
+	return mux
+}
+
+// alerts is the server with the official warnings.
+func alerts(mux *http.ServeMux, now func() time.Time) {
 	mux.HandleFunc("GET /alert/area", func(w http.ResponseWriter, r *http.Request) {
 		// Only the first place is warned: most of the time there is no
 		// warning, and that has to look right too.
-		if near(number(r, "min_lat"), number(r, "min_lon")).Name == Places[0].Name {
+		if near(asked(r, "min_lat"), asked(r, "min_lon")).Name == Places[0].Name {
 			answer(w, []string{"fake-1"})
 			return
 		}
@@ -309,5 +322,4 @@ func Handler(now func() time.Time) http.Handler {
 	mux.HandleFunc("GET /alert/{id}", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, Warning(Places[0].Lat, Places[0].Lon, now()))
 	})
-	return mux
 }

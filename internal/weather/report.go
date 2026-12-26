@@ -13,6 +13,7 @@ type Options struct {
 	Units     string // metric, metric-ms, uk, us
 	Index     string // auto, eu, us
 	Sensitive bool   // advice for people whom bad air reaches first
+	Pick      string // which of the devices nearby counts: median, nearest
 }
 
 // Report is everything a screen shows about one place, in the units
@@ -36,6 +37,7 @@ type Report struct {
 	Pollen    []Pollen `json:"pollen"`
 	Moon      Moon     `json:"moon"`
 	Alerts    []Alert  `json:"alerts"`
+	Model     string   `json:"model"`     // the weather model chosen; empty: automatic
 	AlertsOK  bool     `json:"alerts_ok"` // false: could not be asked, which is not "none"
 }
 
@@ -123,6 +125,11 @@ type Air struct {
 	Advice     string      `json:"advice"`
 	Cleanest   string      `json:"cleanest"` // empty: it stays about the same
 	Pollutants []Pollutant `json:"pollutants"`
+	// Source says in words where the numbers are from. Calculated is
+	// what the model says when Index is from a device.
+	Source     string   `json:"source"`
+	Measured   bool     `json:"measured"`
+	Calculated *float64 `json:"calculated"`
 }
 
 // Pollutant is one part of the air.
@@ -134,6 +141,8 @@ type Pollutant struct {
 	Index float64 `json:"index"`
 	Band  string  `json:"band"`
 	Text  string  `json:"text"`
+	// Measured by a device, not calculated.
+	Measured bool `json:"measured"`
 }
 
 // Pollen is one plant's pollen today.
@@ -187,6 +196,7 @@ type builder struct {
 	scale scale
 	key   string // eu or us
 	r     *Report
+	m     measurement
 	// metric are the hours before units, for the rules.
 	metric []Hour
 }
@@ -210,15 +220,16 @@ func Build(raw *Raw, now time.Time, opt Options) (*Report, error) {
 		loc = time.FixedZone(b.f.Zone, b.f.Offset)
 	}
 	b.loc = loc
-	b.key, b.scale = "eu", health.EU
-	if opt.Index == "us" || (opt.Index != "eu" && opt.Units == "us") {
-		b.key, b.scale = "us", health.US
-	}
+	b.key, b.scale = scaleOf(opt)
 	b.r = &Report{Fetched: raw.Fetched, Now: b.now, Zone: b.f.Zone, Clock: 24, Units: unitsOf(opt.Units),
 		Alerts: currentAlerts(raw.Alerts, b.now), AlertsOK: raw.AlertsOK, Moon: moonAt(b.now)}
+	if c := choice(Sourced.Models, raw.Sources.Model); c.ID != "" {
+		b.r.Model = c.Label
+	}
 	if opt.Units == "us" {
 		b.r.Clock = 12
 	}
+	b.measure(raw)
 	if !b.hours() {
 		return nil, ErrExpired
 	}
@@ -424,7 +435,7 @@ func (b *builder) airNow() {
 		}
 		sub = round(sub, 0)
 		pb := b.scale.band(sub)
-		air.Pollutants = append(air.Pollutants, Pollutant{p.Key, p.Label, p.About, round(value, 1), sub, pb.Key, pb.Label})
+		air.Pollutants = append(air.Pollutants, Pollutant{p.Key, p.Label, p.About, round(value, 1), sub, pb.Key, pb.Label, b.m.keys[p.Key]})
 		// The main one is the highest index, never the most micrograms:
 		// the same weight of dust and of ozone are not the same thing.
 		if sub > worst {
@@ -436,6 +447,7 @@ func (b *builder) airNow() {
 		air.Main = ""
 	}
 	air.Cleanest = b.cleanest()
+	air.Source, air.Measured, air.Calculated = b.m.source, len(b.m.keys) > 0, b.m.calculated
 	b.r.Air = air
 }
 

@@ -66,4 +66,5 @@ second one. The general rules are in
 
 All are free software without Google Play services, also transitively:
 flutter_riverpod, path_provider, flutter_secure_storage (the server's
-password), timezone, xml, url_launcher, and workmanager (androidx.work).
+password), timezone, xml, url_launcher, workmanager (androidx.work), and
+flutter_map with latlong2 (the map of the devices, pure Dart).

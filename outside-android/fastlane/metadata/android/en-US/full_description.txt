@@ -3,6 +3,8 @@ Is it a good moment to go out? Outside answers that first: the weather now, when
 * Now, the next 30 hours and ten days, for as many places as you like. Swipe to go from one to the next.
 * The rain of the next two hours in steps of 15 minutes.
 * Air quality in the European or the US index: the main pollutant, what it means for you, and when the air is cleanest. Careful advice for asthma, heart or lung disease, children and older people.
+* Choose the source: seven weather models, two air models, or devices that measure near you: citizens' dust sensors, and official stations with a free token of your own.
+* A map of these devices. Tap one and let it stand for your place.
 * Pollen in Europe, UV, sunrise and sunset, the moon, wind, humidity, pressure and visibility, when you tap for them.
 * Official weather warnings of your country, with what they advise.
 * Notifications only if you switch them on: warnings, rain on its way, bad air, and the day ahead in one line.
@@ -10,8 +12,8 @@ Is it a good moment to go out? Outside answers that first: the weather now, when
 * 20 colour themes, or light and dark as the phone is.
 * Works offline with the last forecast.
 
-There is no account, no advertising and no tracking. The app asks the weather services directly and sends them the coordinates of a place, rounded to about a kilometre. An address you type goes to OpenStreetMap only when you tap "Search streets and districts". "Where I am" uses Android's own approximate location and no Google services.
+There is no account, no advertising and no tracking. The app asks the weather services directly and sends them the coordinates of a place, rounded to about a kilometre. An address you type goes to OpenStreetMap only when you tap "Search streets and districts", and the map of the devices is asked for only when you open it. "Where I am" uses Android's own approximate location and no Google services.
 
 If you like, run your own Outside server: then the phone, the terminal program and the web page share one list of places. The app needs it for nothing else.
 
-Weather and air data by Open-Meteo.com (CC BY 4.0) and CAMS ENSEMBLE; warnings by KDE's public alert server; places by GeoNames and © OpenStreetMap contributors. The air data is calculated by models for an area, not measured in your street.
+Weather and air data by Open-Meteo.com (CC BY 4.0) and CAMS ENSEMBLE; warnings by KDE's public alert server; places by GeoNames and © OpenStreetMap contributors. Measured air by Sensor.Community (DbCL) and, with your token, the World Air Quality Index and the agencies of its stations. Air data is calculated by models for an area unless you choose devices that measure.

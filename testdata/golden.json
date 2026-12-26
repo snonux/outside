@@ -1022,7 +1022,8 @@
       "value": 28.1,
       "index": 47,
       "band": "moderate",
-      "text": "Moderate"
+      "text": "Moderate",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -1031,7 +1032,8 @@
       "value": 60.5,
       "index": 44,
       "band": "moderate",
-      "text": "Moderate"
+      "text": "Moderate",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -1040,7 +1042,8 @@
       "value": 44.5,
       "index": 51,
       "band": "moderate",
-      "text": "Moderate"
+      "text": "Moderate",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -1049,7 +1052,8 @@
       "value": 86.9,
       "index": 33,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -1058,9 +1062,13 @@
       "value": 14.2,
       "index": 14,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [],
    "moon": {
@@ -1068,6 +1076,7 @@
     "text": "Waning crescent"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -2063,7 +2072,8 @@
       "value": 15.8,
       "index": 63,
       "band": "fair",
-      "text": "Moderate"
+      "text": "Moderate",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -2072,7 +2082,8 @@
       "value": 52.4,
       "index": 49,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -2081,7 +2092,8 @@
       "value": 37.2,
       "index": 19,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -2090,7 +2102,8 @@
       "value": 48.1,
       "index": 23,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -2099,9 +2112,13 @@
       "value": 12.6,
       "index": 7,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [],
    "moon": {
@@ -2109,6 +2126,7 @@
     "text": "Waning crescent"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -3104,7 +3122,8 @@
       "value": 46.4,
       "index": 58,
       "band": "moderate",
-      "text": "Moderate"
+      "text": "Moderate",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -3113,7 +3132,8 @@
       "value": 104.9,
       "index": 56,
       "band": "moderate",
-      "text": "Moderate"
+      "text": "Moderate",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -3122,7 +3142,8 @@
       "value": 110.2,
       "index": 84,
       "band": "very_poor",
-      "text": "Very poor"
+      "text": "Very poor",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -3131,7 +3152,8 @@
       "value": 54.1,
       "index": 18,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -3140,9 +3162,13 @@
       "value": 8.3,
       "index": 8,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [],
    "moon": {
@@ -3150,6 +3176,7 @@
     "text": "New moon"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -4176,7 +4203,8 @@
       "value": 4.9,
       "index": 20,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -4185,7 +4213,8 @@
       "value": 11.9,
       "index": 16,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -4194,7 +4223,8 @@
       "value": 15.7,
       "index": 28,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -4203,7 +4233,8 @@
       "value": 69.6,
       "index": 25,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -4212,9 +4243,13 @@
       "value": 1.1,
       "index": 1,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [
     {
@@ -4265,6 +4300,7 @@
     "text": "Waning crescent"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -5283,7 +5319,8 @@
       "value": 4.6,
       "index": 18,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -5292,7 +5329,8 @@
       "value": 11.4,
       "index": 15,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -5301,7 +5339,8 @@
       "value": 11.6,
       "index": 22,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -5310,7 +5349,8 @@
       "value": 46.8,
       "index": 16,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -5319,9 +5359,13 @@
       "value": 0.8,
       "index": 1,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [
     {
@@ -5372,6 +5416,7 @@
     "text": "Waning crescent"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -6367,7 +6412,8 @@
       "value": 4.1,
       "index": 23,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -6376,7 +6422,8 @@
       "value": 5.4,
       "index": 5,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -6385,7 +6432,8 @@
       "value": 7.6,
       "index": 4,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -6394,7 +6442,8 @@
       "value": 89.8,
       "index": 42,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -6403,9 +6452,13 @@
       "value": 1.2,
       "index": 1,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [
     {
@@ -6456,6 +6509,7 @@
     "text": "New moon"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -7482,7 +7536,8 @@
       "value": 8.7,
       "index": 27,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -7491,7 +7546,8 @@
       "value": 15.3,
       "index": 20,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -7500,7 +7556,8 @@
       "value": 19.2,
       "index": 32,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -7509,7 +7566,8 @@
       "value": 64.6,
       "index": 22,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -7518,9 +7576,13 @@
       "value": 1.6,
       "index": 2,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [
     {
@@ -7571,6 +7633,7 @@
     "text": "Waning crescent"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -8589,7 +8652,8 @@
       "value": 6.4,
       "index": 23,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -8598,7 +8662,8 @@
       "value": 9.3,
       "index": 12,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -8607,7 +8672,8 @@
       "value": 14.1,
       "index": 25,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -8616,7 +8682,8 @@
       "value": 48.1,
       "index": 16,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -8625,9 +8692,13 @@
       "value": 1.7,
       "index": 2,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [
     {
@@ -8678,6 +8749,7 @@
     "text": "Waning crescent"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -9673,7 +9745,8 @@
       "value": 5.3,
       "index": 21,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -9682,7 +9755,8 @@
       "value": 11.4,
       "index": 15,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -9691,7 +9765,8 @@
       "value": 11.5,
       "index": 22,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -9700,7 +9775,8 @@
       "value": 83.2,
       "index": 32,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -9709,9 +9785,13 @@
       "value": 1.6,
       "index": 2,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [
     {
@@ -9762,6 +9842,7 @@
     "text": "New moon"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -10788,7 +10869,8 @@
       "value": 7,
       "index": 39,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -10797,7 +10879,8 @@
       "value": 9.4,
       "index": 9,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -10806,7 +10889,8 @@
       "value": 7.9,
       "index": 4,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -10815,7 +10899,8 @@
       "value": 48.6,
       "index": 23,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -10824,9 +10909,13 @@
       "value": 2.4,
       "index": 1,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [],
    "moon": {
@@ -10834,6 +10923,7 @@
     "text": "Waning crescent"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -11852,7 +11942,8 @@
       "value": 6.5,
       "index": 23,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -11861,7 +11952,8 @@
       "value": 9.2,
       "index": 12,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -11870,7 +11962,8 @@
       "value": 12.8,
       "index": 24,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -11879,7 +11972,8 @@
       "value": 90.6,
       "index": 35,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -11888,9 +11982,13 @@
       "value": 2.5,
       "index": 3,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [],
    "moon": {
@@ -11898,6 +11996,7 @@
     "text": "Waning crescent"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -12893,7 +12992,8 @@
       "value": 6.8,
       "index": 24,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -12902,7 +13002,8 @@
       "value": 15.1,
       "index": 20,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -12911,7 +13012,8 @@
       "value": 12.3,
       "index": 23,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -12920,7 +13022,8 @@
       "value": 81.3,
       "index": 31,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -12929,9 +13032,13 @@
       "value": 2.5,
       "index": 3,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [],
    "moon": {
@@ -12939,6 +13046,7 @@
     "text": "New moon"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -13965,7 +14073,8 @@
       "value": 2.3,
       "index": 9,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -13974,7 +14083,8 @@
       "value": 5.5,
       "index": 7,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -13983,7 +14093,8 @@
       "value": 7.6,
       "index": 15,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -13992,7 +14103,8 @@
       "value": 59.1,
       "index": 20,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -14001,9 +14113,13 @@
       "value": 0.4,
       "index": 0,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [],
    "moon": {
@@ -14011,6 +14127,7 @@
     "text": "Waning crescent"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -15029,7 +15146,8 @@
       "value": 2.6,
       "index": 14,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -15038,7 +15156,8 @@
       "value": 5.8,
       "index": 5,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -15047,7 +15166,8 @@
       "value": 6.8,
       "index": 3,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -15056,7 +15176,8 @@
       "value": 56.7,
       "index": 27,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -15065,9 +15186,13 @@
       "value": 0.4,
       "index": 0,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [],
    "moon": {
@@ -15075,6 +15200,7 @@
     "text": "Waning crescent"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -16070,7 +16196,8 @@
       "value": 1.4,
       "index": 6,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -16079,7 +16206,8 @@
       "value": 1.9,
       "index": 3,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -16088,7 +16216,8 @@
       "value": 2.4,
       "index": 5,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -16097,7 +16226,8 @@
       "value": 95.1,
       "index": 38,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -16106,9 +16236,13 @@
       "value": 0.5,
       "index": 1,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [],
    "moon": {
@@ -16116,6 +16250,7 @@
     "text": "New moon"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -17142,7 +17277,8 @@
       "value": 8.7,
       "index": 27,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -17151,7 +17287,8 @@
       "value": 19.5,
       "index": 23,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -17160,7 +17297,8 @@
       "value": 15.1,
       "index": 27,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -17169,7 +17307,8 @@
       "value": 73.1,
       "index": 27,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -17178,9 +17317,13 @@
       "value": 3.4,
       "index": 3,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [
     {
@@ -17231,6 +17374,7 @@
     "text": "Waning crescent"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -18249,7 +18393,8 @@
       "value": 6.6,
       "index": 23,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -18258,7 +18403,8 @@
       "value": 15.5,
       "index": 20,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -18267,7 +18413,8 @@
       "value": 14.2,
       "index": 26,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -18276,7 +18423,8 @@
       "value": 44.5,
       "index": 15,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -18285,9 +18433,13 @@
       "value": 3.9,
       "index": 4,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [
     {
@@ -18338,6 +18490,7 @@
     "text": "Waning crescent"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -19333,7 +19486,8 @@
       "value": 12.8,
       "index": 57,
       "band": "fair",
-      "text": "Moderate"
+      "text": "Moderate",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -19342,7 +19496,8 @@
       "value": 32.1,
       "index": 30,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -19351,7 +19506,8 @@
       "value": 36.8,
       "index": 18,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -19360,7 +19516,8 @@
       "value": 73,
       "index": 34,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -19369,9 +19526,13 @@
       "value": 2.5,
       "index": 1,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [
     {
@@ -19422,6 +19583,7 @@
     "text": "New moon"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -20448,7 +20610,8 @@
       "value": 9.3,
       "index": 29,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -20457,7 +20620,8 @@
       "value": 15.1,
       "index": 20,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -20466,7 +20630,8 @@
       "value": 18.2,
       "index": 31,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -20475,7 +20640,8 @@
       "value": 82.2,
       "index": 31,
       "band": "fair",
-      "text": "Fair"
+      "text": "Fair",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -20484,9 +20650,13 @@
       "value": 2.3,
       "index": 2,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [],
    "moon": {
@@ -20494,6 +20664,7 @@
     "text": "Waning crescent"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -21489,7 +21660,8 @@
       "value": 4.7,
       "index": 19,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -21498,7 +21670,8 @@
       "value": 10.7,
       "index": 14,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -21507,7 +21680,8 @@
       "value": 9.6,
       "index": 19,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -21516,7 +21690,8 @@
       "value": 42.4,
       "index": 14,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -21525,9 +21700,13 @@
       "value": 1.9,
       "index": 2,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [],
    "moon": {
@@ -21535,6 +21714,7 @@
     "text": "Waning crescent"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  },
@@ -22507,7 +22687,8 @@
       "value": 3.3,
       "index": 13,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "pm10",
@@ -22516,7 +22697,8 @@
       "value": 10.3,
       "index": 14,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "nitrogen_dioxide",
@@ -22525,7 +22707,8 @@
       "value": 6,
       "index": 12,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "ozone",
@@ -22534,7 +22717,8 @@
       "value": 40.6,
       "index": 14,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      },
      {
       "key": "sulphur_dioxide",
@@ -22543,9 +22727,13 @@
       "value": 2.4,
       "index": 2,
       "band": "good",
-      "text": "Good"
+      "text": "Good",
+      "measured": false
      }
-    ]
+    ],
+    "source": "Calculated by a model for the area, not measured in your street.",
+    "measured": false,
+    "calculated": null
    },
    "pollen": [],
    "moon": {
@@ -22553,6 +22741,7 @@
     "text": "New moon"
    },
    "alerts": [],
+   "model": "",
    "alerts_ok": true
   }
  }

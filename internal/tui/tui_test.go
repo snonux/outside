@@ -40,7 +40,7 @@ func start(t *testing.T, names ...string) *driver {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, k := range []string{"forecast_url", "air_url", "search_url", "address_url", "alerts_url"} {
+	for _, k := range []string{"forecast_url", "air_url", "search_url", "address_url", "alerts_url", "sensors_url", "official_url"} {
 		if err := c.Set(k, srv.URL); err != nil {
 			t.Fatal(err)
 		}
@@ -216,7 +216,7 @@ func TestPanels(t *testing.T) {
 // scrolls the terminal and leaves the rest crooked.
 func TestSizes(t *testing.T) {
 	d := start(t, "Sofia", "London", "Reykjavik", "New York")
-	for _, keys := range []string{"", "enter", "a", "W", "p", "/", "T", "?", ":"} {
+	for _, keys := range []string{"", "enter", "a", "W", "p", "/", "T", "?", ":", "M"} {
 		if keys != "" {
 			d.press(keys)
 		}
@@ -311,4 +311,33 @@ func TestRename(t *testing.T) {
 	}
 	d.press(":name", "enter")
 	d.sees("Which name?")
+}
+
+func TestSources(t *testing.T) {
+	d := start(t, "Sofia", "London")
+	d.press("a")
+	d.sees("Calculated by a model")
+	d.press(":source sensors", "enter")
+	d.sees("the middle of 5 devices", "The model says")
+	d.press(":pick nearest", "enter")
+	d.sees("away by Sensor")
+	d.press(":model ecmwf", "enter")
+	if r := d.m.now().report; r == nil || r.Model != "ECMWF" {
+		t.Errorf("%+v", r)
+	}
+	d.press("M")
+	d.sees("What measures the air around Sofia", "Sensor 101", "km NE")
+	d.press("G", "enter")
+	d.sees("now stands for the air of Sofia", "away by Sensor 110")
+	d.press("L") // the choice is for one place
+	if s := d.m.now().report.Air.Source; strings.Contains(s, "Sensor 110 ") {
+		t.Error(s)
+	}
+	d.press("H", "M")
+	d.sees("✓")
+	d.press("x")
+	d.sees("from the source of the settings again", "away by Sensor 101")
+	_ = d.app.Config.Set("waqi_token", "token")
+	d.press(":source nonsense", "enter")
+	d.sees("air_source can be")
 }

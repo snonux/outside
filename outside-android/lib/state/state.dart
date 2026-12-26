@@ -6,6 +6,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:outside_platform/outside_platform.dart';
 
@@ -21,7 +22,7 @@ import 'store.dart';
 class Env {
   const Env({
     required this.store, required this.secret, required this.tables, this.get = httpGet, this.platform = const OutsidePlatform(),
-    this.now = DateTime.now, this.schedule = _never,
+    this.now = DateTime.now, this.schedule = _never, this.tiles = _tiles,
   });
   final Store store;
   final Secret secret;
@@ -33,6 +34,16 @@ class Env {
   /// Switches the background job on or off.
   final Future<void> Function(bool on) schedule;
   static Future<void> _never(bool on) async {}
+
+  /// Where the pictures of the map come from. OpenStreetMap wants to know
+  /// which app asks, and that it keeps what it has got: flutter_map does
+  /// so for as long as the server says.
+  final TileProvider Function() tiles;
+  static TileProvider _tiles() => NetworkTileProvider(
+        headers: {'User-Agent': userAgent},
+        silenceExceptions: true, // a hole in the ground; the marks still stand
+        cachingProvider: BuiltInMapCachingProvider.getOrCreateInstance(maxCacheSize: 50000000),
+      );
 }
 
 final envProvider = Provider<Env>((ref) => throw UnimplementedError('given by main'));
@@ -194,10 +205,13 @@ Raw? readForecast(Store store, String id) {
 
 /// Asks for a forecast and keeps it.
 Future<Raw> fetchForecast(Env env, Settings settings, Place p) async {
-  var raw = await WeatherClient(services: settings.services, get: env.get).fetch(p.lat, p.lon, env.now());
+  var raw = await WeatherClient(services: settings.services, get: env.get, tables: env.tables).fetch(p.lat, p.lon, env.now(), settings.sources(p.id));
   // The kept air's hours are still right, if a bit older. Not for the
-  // place that moves.
-  if (raw.air == null && p.id != Settings.hereId) raw = raw.withAir(readForecast(env.store, p.id)?.air);
+  // place that moves, and not from another source.
+  if (raw.air == null && p.id != Settings.hereId) {
+    final kept = readForecast(env.store, p.id);
+    if (kept?.sources.air == raw.sources.air) raw = raw.withAir(kept?.air);
+  }
   env.store.write(forecastFile(p.id), raw.encode());
   return raw;
 }
@@ -229,8 +243,9 @@ class KnownNotifier extends Notifier<Known> {
     // The background job may have been here meanwhile.
     final kept = readForecast(env.store, id) ?? state.raw;
     final old = kept == null ? null : env.now().difference(DateTime.fromMillisecondsSinceEpoch(kept.fetched * 1000));
-    if (!force && old != null && old.abs() < fresh) {
-      if (kept!.fetched != state.raw?.fetched) state = Known(raw: kept);
+    final sources = ref.read(settingsProvider).sources(id).known(env.tables);
+    if (!force && old != null && old.abs() < fresh && kept!.sources == sources) {
+      if (kept.fetched != state.raw?.fetched) state = Known(raw: kept);
       return;
     }
     final place = ref.read(placesProvider).where((p) => p.id == id).firstOrNull;
@@ -246,11 +261,16 @@ class KnownNotifier extends Notifier<Known> {
     } on TypeError {
       next = Known(raw: kept, problem: 'The weather service sent something unreadable');
     }
-    if (ref.mounted) state = next;
+    if (!ref.mounted) return;
+    state = next;
+    // Other sources were chosen while this was on its way.
+    if (ref.read(settingsProvider).sources(id).known(env.tables) != sources) await load();
   }
 
-  /// Another place under the same id: the phone has moved.
+  /// Another place under the same id: the phone has moved, away from the
+  /// device that was chosen there.
   void forget() {
+    if (ref.read(settingsProvider).station(id).isNotEmpty) ref.read(settingsProvider.notifier).set(Settings.stationKey(id), '');
     ref.read(envProvider).store.remove(forecastFile(id));
     state = const Known();
   }
@@ -260,14 +280,14 @@ class KnownNotifier extends Notifier<Known> {
 /// too old) is known.
 final reportProvider = Provider.family<Report?, String>((ref, id) {
   final raw = ref.watch(knownProvider(id).select((k) => k.raw));
-  final options = ref.watch(settingsProvider.select((s) => (s.get('units'), s.get('index'), s.on('sensitive'))));
+  final options = ref.watch(settingsProvider.select((s) => s.options));
   final now = ref.watch(clockProvider);
   if (raw == null) return null;
   // A fetch can be a moment younger than the clock's last tick.
   final fetched = DateTime.fromMillisecondsSinceEpoch(raw.fetched * 1000);
   try {
     return buildReport(raw, fetched.isAfter(now) && fetched.difference(now).inMinutes < 10 ? fetched : now,
-        Options(units: options.$1, index: options.$2, sensitive: options.$3), ref.read(envProvider).tables);
+        options, ref.read(envProvider).tables);
   } on Expired {
     return null;
   }

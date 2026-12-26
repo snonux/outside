@@ -182,6 +182,100 @@ void main() {
     expect(Settings.read(app.env.store).on('air'), isTrue);
   });
 
+  /// Opens the air of the place that is shown.
+  Future<void> openAir(WidgetTester tester) async {
+    await tester.scrollUntilVisible(find.text('Air'), 200, scrollable: pageScroll());
+    await tester.drag(pageScroll(), const Offset(0, -200)); // clear of the edge
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Air'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Devices on the map'), 200, scrollable: pageScroll());
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> choose(WidgetTester tester, String from, String to) async {
+    await tester.ensureVisible(find.text(from).last);
+    await tester.tap(find.text(from).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(to).last);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('sources: chosen in the settings, asked for at once', (tester) async {
+    final app = await pumpApp(tester, fakeEnv(services, towns: ['sofia']));
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sources'));
+    await tester.pumpAndSettle();
+    await choose(tester, 'Automatic', 'ECMWF');
+    expect(services.asked.where((u) => u.queryParameters['models'] == 'ecmwf_ifs025'), hasLength(1));
+    await choose(tester, 'Calculated', "Measured, citizens' sensors");
+    await choose(tester, 'Middle of those nearby', 'The nearest');
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    await openAir(tester);
+    expect(find.textContaining('away by Sensor 1 (Sensor.Community)'), findsOneWidget);
+    expect(find.textContaining('The model says'), findsOneWidget);
+    // The phone's position goes nowhere more exactly than before.
+    expect(services.asked.where((u) => u.path.contains('/filter/')).map((u) => u.path), everyElement(contains('area=42.70,23.32,5')));
+    // The same after a new start, without asking again.
+    final before = services.asked.length;
+    await pumpApp(tester, app.env);
+    expect(services.asked, hasLength(before));
+  });
+
+  testWidgets('sources: when the devices cannot be asked, it says so', (tester) async {
+    services.sensorsWork = false;
+    await pumpApp(tester, fakeEnv(services, towns: ['sofia'], settings: {'air_source': 'sensors'}));
+    await openAir(tester);
+    expect(find.textContaining('Until then this is calculated'), findsOneWidget);
+    services.sensorsWork = true;
+    await pumpApp(tester, fakeEnv(services, towns: ['sofia'], settings: {'air_source': 'official', 'waqi_token': 'wrong'}));
+    await openAir(tester);
+    expect(find.textContaining('The official stations cannot be asked: Invalid key'), findsOneWidget);
+    expect(find.textContaining('wrong'), findsNothing);
+  });
+
+  testWidgets('the map: tap a device, let it stand for the place', (tester) async {
+    final app = await pumpApp(tester, fakeEnv(services, towns: ['sofia', 'london']));
+    Future<void> openMap() async {
+      await openAir(tester);
+      await tester.tap(find.text('Devices on the map'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+    }
+
+    await openMap();
+    expect(find.textContaining('5 devices'), findsOneWidget);
+    expect(find.text('World Air Quality Index'), findsNothing, reason: 'there is no token');
+    expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(RegExp('^Sensor 4: ')));
+    await tester.pumpAndSettle();
+    expect(find.text('40 µg/m³'), findsOneWidget);
+    await tester.tap(find.text('Use it for Sofia'));
+    await tester.pumpAndSettle();
+    expect(find.text('Stop using it for Sofia'), findsOneWidget);
+    await tester.tap(find.byTooltip('Closer'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('away by Sensor 4 (Sensor.Community)'), findsOneWidget);
+    final settings = app.container.read(settingsProvider);
+    expect((settings.station(Place.idOf(42.70, 23.32)), settings.station(Place.idOf(51.51, -0.13))), ('sensors:4', ''));
+  });
+
+  testWidgets('the map: official stations with a token', (tester) async {
+    await pumpApp(tester, fakeEnv(services, towns: ['sofia'], settings: {'waqi_token': 'token', 'air_source': 'official'}));
+    await openAir(tester);
+    await tester.tap(find.text('Devices on the map'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(find.text('World Air Quality Index'), findsOneWidget);
+    expect(find.textContaining('US index'), findsOneWidget);
+  });
+
   testWidgets('large text, a small phone and a tablet have room', (tester) async {
     services.warning = File('../testdata/warning.xml').readAsStringSync();
     for (final (size, scale) in [(const Size(320, 568), 1.0), (const Size(360, 740), 2.0), (const Size(1000, 700), 1.3)]) {

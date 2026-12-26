@@ -112,6 +112,9 @@ class _HomeState extends ConsumerState<Home> {
       _show(i < 0 ? after.first.id : _at);
     });
     final at = places.indexWhere((p) => p.id == _at).clamp(0, places.isEmpty ? 0 : places.length - 1);
+    final shown = places.isEmpty ? '' : places[at].id; // before the first swipe _at is empty
+    // Other sources, or another device: what is kept is from the old ones.
+    ref.listen(settingsProvider.select((s) => (s.sources(shown), s.get('waqi_token'))), (_, _) => unawaited(_load()));
     return Scaffold(
       body: SafeArea(
         bottom: false,

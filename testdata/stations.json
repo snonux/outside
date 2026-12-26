@@ -1,0 +1,32 @@
+{
+ "about": "Answers of the two services that measure, shortened, and what the clients make of them. Go and Dart are both tested against this.",
+ "sensors": [
+  {"timestamp": "2026-12-26 09:21:36", "sensor": {"id": 11332, "sensor_type": {"name": "SDS011"}}, "location": {"latitude": "42.66502673183", "longitude": "23.29872385254", "indoor": 0},
+   "sensordatavalues": [{"value_type": "P1", "value": "7.10"}, {"value_type": "P2", "value": "3.90"}]},
+  {"timestamp": "2026-12-26 09:24:01", "sensor": {"id": 11332, "sensor_type": {"name": "SDS011"}}, "location": {"latitude": "42.66502673183", "longitude": "23.29872385254", "indoor": 0},
+   "sensordatavalues": [{"value_type": "P1", "value": "7.47"}, {"value_type": "P2", "value": "4.10"}]},
+  {"timestamp": "2026-12-26 09:24:02", "sensor": {"id": 5, "sensor_type": {"name": "SDS011"}}, "location": {"latitude": "42.7", "longitude": "23.3", "indoor": 0},
+   "sensordatavalues": [{"value_type": "P1", "value": "1999.90"}, {"value_type": "P2", "value": "999.90"}]},
+  {"timestamp": "2026-12-26 09:24:03", "sensor": {"id": 6, "sensor_type": {"name": "SPS30"}}, "location": {"latitude": "42.7", "longitude": "23.3", "indoor": 1},
+   "sensordatavalues": [{"value_type": "P2", "value": "8"}]},
+  {"timestamp": "2026-12-26 09:24:04", "sensor": {"id": 7, "sensor_type": {"name": "SPS30"}}, "location": {"latitude": "42.71", "longitude": "23.31", "indoor": 0},
+   "sensordatavalues": [{"value_type": "P0", "value": "1"}, {"value_type": "P2", "value": 8.5}, {"value_type": "P1", "value": "0.00"}]},
+  {"timestamp": "yesterday", "sensor": {"id": 8}, "location": {"latitude": "", "longitude": "23.31", "indoor": 0}, "sensordatavalues": []}
+ ],
+ "want_sensors": [
+  {"id": "sensors:11332", "name": "Sensor 11332", "lat": 42.66502673183, "lon": 23.29872385254, "time": 1798277041, "km": 0, "values": {"pm10": 7.47, "pm2_5": 4.1}},
+  {"id": "sensors:7", "name": "Sensor 7", "lat": 42.71, "lon": 23.31, "time": 1798277044, "km": 0, "values": {"pm2_5": 8.5}}
+ ],
+ "bounds": [
+  {"lat": 42.68, "lon": 23.29, "uid": 8108, "aqi": "71", "station": {"name": "Hipodruma, Sofia,\u001b Bulgaria", "time": "2026-12-26T18:00:00+09:00"}},
+  {"lat": 42.69, "lon": 23.3, "uid": 8109, "aqi": "-", "station": {"name": "Silent", "time": "2026-12-26T18:00:00+09:00"}},
+  {"lat": 42.69, "lon": 23.3, "uid": -57321, "aqi": "12", "station": {"name": "A citizen", "time": "2026-12-26T18:00:00+09:00"}}
+ ],
+ "want_bounds": [
+  {"id": "official:8108", "name": "Hipodruma, Sofia, Bulgaria", "lat": 42.68, "lon": 23.29, "time": 1798275600, "km": 0, "us": 71}
+ ],
+ "feed": {"aqi": 50, "idx": 1437, "city": {"geo": [31.2047372, 121.4489017], "name": "Shanghai (上海)"}, "time": {"iso": "2026-12-26T16:00:00+08:00"},
+  "iaqi": {"co": {"v": 5.5}, "h": {"v": 27}, "no2": {"v": 7.8}, "o3": {"v": 29.3}, "pm10": {"v": 28}, "pm25": {"v": 75}, "so2": {"v": 5.1}, "t": {"v": 1.5}}},
+ "want_feed": {"id": "official:1437", "name": "Shanghai (上海)", "lat": 31.2047372, "lon": 121.4489017, "time": 1798272000, "km": 0,
+  "values": {"nitrogen_dioxide": 15.5, "ozone": 62, "pm10": 30.2, "pm2_5": 23.7, "sulphur_dioxide": 9.4}}
+}

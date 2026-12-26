@@ -10,8 +10,8 @@ export interface Day {
 	wind: number; gust: number; uv: number; uv_text: string; uv_band: string; sunrise: number; sunset: number;
 	air: number | null; air_text?: string; air_band?: string;
 }
-export interface Pollutant { key: string; label: string; about: string; value: number; index: number; band: string; text: string }
-export interface Air { scale: string; scale_label: string; index: number; band: string; text: string; main: string; advice: string; cleanest: string; pollutants: Pollutant[] }
+export interface Pollutant { key: string; label: string; about: string; value: number; index: number; band: string; text: string; measured: boolean }
+export interface Air { scale: string; scale_label: string; index: number; band: string; text: string; main: string; advice: string; cleanest: string; pollutants: Pollutant[]; source: string; measured: boolean; calculated: number | null }
 export interface Pollen { label: string; value: number; level: number; text: string; band: string }
 export interface Alert { id: string; title: string; severity: string; from: number; to: number; area?: string; text?: string; advice?: string; sender?: string; url?: string }
 export interface Report {
@@ -19,9 +19,14 @@ export interface Report {
 	units: { temp: string; wind: string; rain: string; snow: string; visibility: string };
 	current: Hour; headline: string; soon: { text: string; rain: number[] }; yesterday: string; best: { from: number; to: number; text: string };
 	now_index: number; hours: Hour[]; days: Day[]; air: Air | null; pollen: Pollen[]; moon: { phase: number; text: string };
-	alerts: Alert[]; alerts_ok: boolean;
+	alerts: Alert[]; alerts_ok: boolean; model: string;
 }
 export interface Place { id: string; name: string; region?: string; country?: string; lat: number; lon: number; pos: number; updated: number; deleted?: boolean }
+// Reading is a device that measures, on the scale asked for.
+export interface Reading {
+	id: string; name: string; lat: number; lon: number; time: number; values?: Record<string, number>;
+	index: number | null; band: string; text: string; scale: string; main: string;
+}
 export interface Found { name: string; region: string; country: string; lat: number; lon: number }
 
 export class Refused extends Error {
@@ -56,8 +61,37 @@ export function encodeHeader(s: string): string {
 	return String.fromCharCode(...new TextEncoder().encode(s));
 }
 
+// tilePicture gives the pieces of the map as addresses for <img>: an
+// <img> cannot send the password, so they are fetched here. forget frees
+// them when the map is closed.
+export function tilePicture(): { picture: (z: number, x: number, y: number) => Promise<string>; forget: () => void } {
+	const made = new Map<string, Promise<string>>();
+	const load = async (path: string) => {
+		const res = await fetch(`api/tile/${path}`, { headers: { "X-Outside-Password": encodeHeader(password) } });
+		if (!res.ok) throw new Refused(res.status, "The map cannot be shown");
+		return URL.createObjectURL(await res.blob());
+	};
+	return {
+		picture: (z, x, y) => {
+			const path = `${z}/${x}/${y}`;
+			let src = made.get(path);
+			if (!src) {
+				src = load(path);
+				made.set(path, src);
+				src.catch(() => made.delete(path)); // asked again when it is next in sight
+			}
+			return src;
+		},
+		forget: () => { for (const src of made.values()) void src.then((url) => URL.revokeObjectURL(url), () => { /* never made */ }); },
+	};
+}
+
+function scales(): URLSearchParams {
+	return new URLSearchParams({ units: localStorage.getItem("units") ?? "", index: localStorage.getItem("index") ?? "" });
+}
+
 export const api = {
-	info: () => ask<{ name: string; version: string }>("info"),
+	info: () => ask<{ name: string; version: string; official: boolean }>("info"),
 	report: (p: { lat: number; lon: number }, options: URLSearchParams) => {
 		const q = new URLSearchParams(options);
 		q.set("lat", String(p.lat));
@@ -68,6 +102,13 @@ export const api = {
 	// Streets and districts, from OpenStreetMap: only when a person asks
 	// for it, never as one types (internal/weather/address.go).
 	addresses: async (q: string) => (await ask<{ results: Found[] }>(`addresses?${new URLSearchParams({ q })}`)).results,
+	stations: async (network: string, box: number[]) => {
+		const q = scales();
+		q.set("network", network);
+		q.set("box", box.map((v) => v.toFixed(4)).join(","));
+		return (await ask<{ stations: Reading[] }>(`stations?${q}`)).stations;
+	},
+	station: (id: string) => { const q = scales(); q.set("id", id); return ask<Reading>(`station?${q}`); },
 	// Only what has changed is sent; the answer is the whole list.
 	sync: async (changed: Place[]) => (await ask<{ places: Place[] }>("sync", { places: changed })).places,
 };

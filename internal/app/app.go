@@ -34,6 +34,7 @@ type App struct {
 	dir    string
 	mu     sync.Mutex
 	list   *places.List
+	pins   map[string]string // the device chosen for a place
 }
 
 // Open reads the settings and the places.
@@ -46,6 +47,7 @@ func Open() (*App, error) {
 	if a.list, err = places.Load(a.placesFile()); err != nil {
 		return nil, err
 	}
+	a.pins = readPins(a.pinsFile())
 	return a, nil
 }
 
@@ -115,14 +117,15 @@ func (a *App) Kept(id string) *weather.Raw {
 func (a *App) Fetch(ctx context.Context, p places.Place, force bool) (*weather.Raw, error) {
 	kept := a.Kept(p.ID)
 	now := a.Now()
-	if !force && kept != nil && now.Sub(time.Unix(kept.Fetched, 0)).Abs() < Fresh {
+	src := a.Sources(p)
+	if !force && kept != nil && kept.Sources == src && now.Sub(time.Unix(kept.Fetched, 0)).Abs() < Fresh {
 		return kept, nil
 	}
-	raw, err := a.client.Fetch(ctx, p.Lat, p.Lon, now)
+	raw, err := a.client.Fetch(ctx, p.Lat, p.Lon, now, src)
 	if err != nil {
 		return kept, err
 	}
-	if len(raw.Air) == 0 && kept != nil {
+	if len(raw.Air) == 0 && kept != nil && kept.Sources.Air == src.Air {
 		raw.Air = kept.Air // its hours are still right, if a bit older
 	}
 	data, err := json.Marshal(raw)

@@ -21,6 +21,8 @@ too, one step behind.
   it.
 - **Air as important as weather.** The European or the US index, the main
   pollutant, what it means for you, when it is cleanest.
+- **Choose where the numbers come from.** Seven weather models; air
+  calculated by two, or measured near you, with a map of the devices.
 - **20 colour themes**, the same in all three.
 
 ## Terminal
@@ -66,15 +68,18 @@ non-commercial use. Air and pollen: CAMS ENSEMBLE data by the
 [Copernicus Atmosphere Monitoring Service](https://atmosphere.copernicus.eu/),
 by way of Open-Meteo. Places: [GeoNames](https://www.geonames.org/);
 streets and districts: © [OpenStreetMap](https://www.openstreetmap.org/copyright)
-contributors (ODbL).
+contributors (ODbL), and so is the map. Measured air:
+[Sensor.Community](https://sensor.community/) (DbCL), and with a token of
+your own the [World Air Quality Index](https://waqi.info/) and the
+agencies behind its stations, for non-commercial use.
 Official warnings: the national services, by way of KDE's
 [public alert server](https://invent.kde.org/webapps/foss-public-alert-server).
 The programs change the data: they round it, convert units and put it in
 words.
 
-Air values are calculated by a model for an area of some kilometres. They
-are not measured in your street, and neither they nor the advice replace
-a doctor's.
+Air values are calculated by a model for an area of some kilometres,
+unless you choose measured ones: those are from devices of other people,
+unchecked. Neither they nor the advice replace a doctor's.
 
 ## License
 

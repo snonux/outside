@@ -13,6 +13,7 @@ import '../weather/alerts.dart';
 import '../weather/report.dart';
 import 'days.dart';
 import 'hours.dart';
+import 'map_page.dart';
 import 'palette.dart';
 import 'parts.dart';
 import 'pictures.dart';
@@ -52,7 +53,7 @@ class PlacePage extends ConsumerWidget {
             _Now(report),
             Section(title: 'Hours', children: [HourStrip(report, report.hours.skip(report.nowIndex).take(30).toList())]),
             DaysSection(report),
-            _AirSection(report),
+            _AirSection(report, id),
             if (report.pollen.isNotEmpty) _PollenSection(report),
             _Foot(report),
           ],
@@ -214,14 +215,15 @@ class _Quarters extends StatelessWidget {
   }
 }
 
-class _AirSection extends StatefulWidget {
-  const _AirSection(this.r);
+class _AirSection extends ConsumerStatefulWidget {
+  const _AirSection(this.r, this.id);
   final Report r;
+  final String id; // of the place
   @override
-  State<_AirSection> createState() => _AirSectionState();
+  ConsumerState<_AirSection> createState() => _AirSectionState();
 }
 
-class _AirSectionState extends State<_AirSection> {
+class _AirSectionState extends ConsumerState<_AirSection> {
   bool open = false;
 
   @override
@@ -270,6 +272,11 @@ class _AirSectionState extends State<_AirSection> {
     );
   }
 
+  void _devices() {
+    final place = ref.read(placesProvider).where((q) => q.id == widget.id).firstOrNull;
+    if (place != null) Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MapPage(place)));
+  }
+
   Widget _more(Air a, Palette p) {
     final top = a.scale.key == 'us' ? 300 : 100;
     return Padding(
@@ -291,7 +298,8 @@ class _AirSectionState extends State<_AirSection> {
             ),
           ),
         const SizedBox(height: 6),
-        Text('${a.scale.label}. Calculated by a model for the area, not measured in your street.', style: TextStyle(color: p.muted, fontSize: 13)),
+        Text('${a.scale.label}. ${a.source}${a.calculated == null ? '' : ' The model says ${a.calculated!.round()}.'}', style: TextStyle(color: p.muted, fontSize: 13)),
+        TextButton.icon(onPressed: _devices, style: TextButton.styleFrom(padding: EdgeInsets.zero), icon: LineIcon('places', color: p.accent, size: 20), label: const Text('Devices on the map')),
       ]),
     );
   }
@@ -356,11 +364,12 @@ class _FootState extends State<_Foot> {
         TextSpan(children: [
           TextSpan(text: 'Updated ${age(r.now - r.fetched)}. '),
           if (!r.alertsOk) const TextSpan(text: 'Official warnings could not be asked for. '),
+          if (r.model.isNotEmpty) TextSpan(text: 'Forecast: ${r.model}. '),
           const TextSpan(text: 'Data: '),
           TextSpan(text: 'Open-Meteo.com', style: link, recognizer: meteo),
           const TextSpan(text: ' (CC BY 4.0), '),
           TextSpan(text: 'CAMS ENSEMBLE', style: link, recognizer: cams),
-          const TextSpan(text: ', GeoNames, © OpenStreetMap.'),
+          const TextSpan(text: ', Sensor.Community, World Air Quality Index, GeoNames, © OpenStreetMap.'),
         ]),
         textAlign: TextAlign.center,
         style: TextStyle(color: p.muted, fontSize: 13, height: 1.5),

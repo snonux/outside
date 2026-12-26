@@ -1,0 +1,33 @@
+{
+ "about": "Where the numbers can come from. models: the weather models of Open-Meteo, id is its name for them; where one has no value (UV, the chance of rain, the last days) the automatic choice fills in. air: domain is Open-Meteo's name for a model, network one that measures. picks: which of the devices nearby counts. sensor_types: the dust sensors of Sensor.Community. waqi: how to get back from the index per pollutant that aqicn.org gives to a concentration, in ug/m3: the points of the US index and what they stood for in its tables (PM2.5: those of 2012, which it still uses). The first of each list is the default.",
+ "models": [
+  {"key": "auto", "id": "", "label": "Automatic", "about": "The best model for each place"},
+  {"key": "ecmwf", "id": "ecmwf_ifs025", "label": "ECMWF", "about": "Europe's weather centre, worldwide"},
+  {"key": "icon", "id": "icon_seamless", "label": "ICON", "about": "The German weather service, finest in Central Europe"},
+  {"key": "gfs", "id": "gfs_seamless", "label": "GFS", "about": "The US weather service, finest in the US"},
+  {"key": "meteofrance", "id": "meteofrance_seamless", "label": "Météo-France", "about": "Finest in France"},
+  {"key": "ukmo", "id": "ukmo_seamless", "label": "Met Office", "about": "The UK weather service, finest in the UK"},
+  {"key": "metno", "id": "metno_seamless", "label": "MET Norway", "about": "Finest in the Nordic countries"},
+  {"key": "gem", "id": "gem_seamless", "label": "GEM", "about": "The Canadian weather service, finest in Canada"}
+ ],
+ "air": [
+  {"key": "auto", "label": "Calculated", "about": "The best model for each place"},
+  {"key": "europe", "domain": "cams_europe", "label": "Calculated, European model", "about": "Copernicus CAMS, about 11 km fine, with pollen"},
+  {"key": "global", "domain": "cams_global", "label": "Calculated, global model", "about": "Copernicus CAMS, about 45 km fine"},
+  {"key": "sensors", "network": "Sensor.Community", "label": "Measured, citizens' sensors", "about": "Fine and coarse dust, by hobby sensors of Sensor.Community"},
+  {"key": "official", "network": "World Air Quality Index", "label": "Measured, official stations", "about": "By way of aqicn.org; needs a free token of your own"}
+ ],
+ "picks": [
+  {"key": "median", "label": "Middle of those nearby", "about": "One broken device does not matter"},
+  {"key": "nearest", "label": "The nearest", "about": "Closest to you, but it can be a bad one"}
+ ],
+ "sensor_types": ["SDS011", "SPS30", "PMS3003", "PMS5003", "PMS6003", "PMS7003", "HPM", "NextPM", "IPS-7100"],
+ "waqi": {
+  "points": [0, 50, 100, 150, 200, 300, 500],
+  "pm25": {"key": "pm2_5", "from": [0, 12, 35.4, 55.4, 150.4, 250.4, 500.4]},
+  "pm10": {"key": "pm10", "from": [0, 54, 154, 254, 354, 424, 604]},
+  "no2": {"key": "nitrogen_dioxide", "from": [0, 99.6, 188, 676.8, 1220.1, 2348.1, 3852.1]},
+  "o3": {"key": "ozone", "from": [0, 105.8, 137.2, 166.6, 205.8, 392, 1183.8]},
+  "so2": {"key": "sulphur_dioxide", "from": [0, 91.7, 196.5, 484.7, 796.5, 1582.5, 2630.5]}
+ }
+}

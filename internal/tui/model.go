@@ -24,6 +24,7 @@ const (
 	modeCommand
 	modeTheme
 	modeHelp
+	modeDevices
 )
 
 // panel is what the lower half shows instead of the days.
@@ -61,7 +62,9 @@ type Model struct {
 	count  string
 	prefix string // the first key of gg, gt, dd
 
-	list    int            // cursor of the list of places, or of themes
+	list    int // cursor of the list of places, of themes or of devices
+	devices []weather.Reading
+	asking  bool           // for the devices
 	removed []places.Place // for u
 	input   []rune         // the search or the command
 	caret   int
@@ -283,6 +286,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.fail(msg.err.Error())
 			}
 		}
+	case devicesMsg:
+		m.devicesFound(msg)
 	case syncedMsg:
 		return m, m.syncDone(msg)
 	case tickMsg:

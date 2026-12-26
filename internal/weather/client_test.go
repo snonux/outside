@@ -11,14 +11,19 @@ import (
 	"git.buetow.org/outside/internal/fake"
 )
 
+// all is one server that plays every service.
+func all(url string) Services {
+	return Services{Forecast: url, Air: url, Search: url, Address: url, Alerts: url, Sensors: url, Official: url, Token: "token"}
+}
+
 func at(t string) time.Time { v, _ := time.Parse(time.RFC3339, t); return v }
 
 func TestFetch(t *testing.T) {
 	now := at("2026-05-14T08:20:00Z")
 	srv := httptest.NewServer(fake.Handler(func() time.Time { return now }))
 	defer srv.Close()
-	c := NewClient(Services{srv.URL + "/", srv.URL, srv.URL, srv.URL, srv.URL})
-	raw, err := c.Fetch(context.Background(), 42.7, 23.32, now)
+	c := NewClient(all(srv.URL + "/"))
+	raw, err := c.Fetch(context.Background(), 42.7, 23.32, now, Sources{})
 	if err != nil || len(raw.Air) == 0 || !raw.AlertsOK || len(raw.Alerts) != 1 {
 		t.Fatalf("%v %+v", err, raw)
 	}
@@ -39,7 +44,7 @@ func TestFetchParts(t *testing.T) {
 		w.WriteHeader(500)
 	}))
 	defer srv.Close()
-	raw, err := NewClient(Services{srv.URL, srv.URL, srv.URL, srv.URL, srv.URL}).Fetch(context.Background(), 42.7, 23.32, now)
+	raw, err := NewClient(all(srv.URL)).Fetch(context.Background(), 42.7, 23.32, now, Sources{})
 	if err != nil || len(raw.Air) != 0 || raw.AlertsOK {
 		t.Errorf("%v %+v", err, raw)
 	}
@@ -52,7 +57,7 @@ func TestRefusals(t *testing.T) {
 		_, _ = w.Write([]byte(body))
 	}))
 	defer srv.Close()
-	c := NewClient(Services{srv.URL, srv.URL, srv.URL, srv.URL, srv.URL})
+	c := NewClient(all(srv.URL))
 	for _, row := range []struct {
 		status     int
 		body, want string
@@ -67,7 +72,7 @@ func TestRefusals(t *testing.T) {
 func TestSearch(t *testing.T) {
 	srv := httptest.NewServer(fake.Handler(time.Now))
 	defer srv.Close()
-	c := NewClient(Services{srv.URL, srv.URL, srv.URL, srv.URL, srv.URL})
+	c := NewClient(all(srv.URL))
 	found, err := c.Search(context.Background(), " lon ")
 	if err != nil || len(found) != 1 || found[0].Country != "United Kingdom" {
 		t.Errorf("%v %+v", err, found)

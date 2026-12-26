@@ -37,6 +37,7 @@ const usage = `outside: the weather and the air
   outside places name NAME NEW NAME
                              call one as you like ("Home")
   outside places rm NAME     remove one
+  outside devices [PLACE]    what measures the air around it
   outside login URL          keep the places in step with an Outside server
   outside logout             forget the server
   outside sync               do it now
@@ -76,6 +77,11 @@ func run(args []string, in io.Reader, out io.Writer) error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
+	return command(ctx, a, name, args, in, out)
+}
+
+// command is one that needs the settings and the places.
+func command(ctx context.Context, a *app.App, name string, args []string, in io.Reader, out io.Writer) error {
 	switch name {
 	case "":
 		return tui.Run(a)
@@ -88,18 +94,14 @@ func run(args []string, in io.Reader, out io.Writer) error {
 		return err
 	case "show":
 		return show(ctx, a, args, out)
+	case "devices":
+		return devices(ctx, a, strings.Join(args, " "), out)
 	case "places":
 		return placesCommand(ctx, a, args, out)
 	case "login":
 		return login(ctx, a, args, in, out)
 	case "logout":
-		for _, key := range []string{"server", "password", "password_cmd"} {
-			if err := a.Config.Set(key, ""); err != nil {
-				return err
-			}
-		}
-		_, err := fmt.Fprintln(out, "The server is forgotten; the places stay.")
-		return err
+		return logout(a, out)
 	case "sync":
 		if !a.HasServer() {
 			return errors.New("no server is set: outside login URL")
@@ -111,6 +113,16 @@ func run(args []string, in io.Reader, out io.Writer) error {
 		return err
 	}
 	return fmt.Errorf("there is no command %q; outside help lists them", name)
+}
+
+func logout(a *app.App, out io.Writer) error {
+	for _, key := range []string{"server", "password", "password_cmd"} {
+		if err := a.Config.Set(key, ""); err != nil {
+			return err
+		}
+	}
+	_, err := fmt.Fprintln(out, "The server is forgotten; the places stay.")
+	return err
 }
 
 // report finds the place meant and gets its forecast. An older forecast
@@ -197,13 +209,39 @@ func text(p places.Place, r *weather.Report, out io.Writer) error {
 	}
 	if r.Air != nil {
 		fmt.Fprintf(b, "Air: %s (%.0f, %s). %s\n", strings.ToLower(r.Air.Text), r.Air.Index, r.Air.ScaleLabel, r.Air.Advice)
+		fmt.Fprintf(b, "%s\n", r.Air.Source)
 	}
 	fmt.Fprintln(b)
 	for _, d := range r.Days {
 		fmt.Fprintf(b, "%-10s %4.0f° %4.0f°  %3.0f%%  %s\n", d.Name, d.Min, d.Max, d.Prob, d.Text)
 	}
+	if r.Model != "" {
+		fmt.Fprintf(b, "\nForecast: %s.", r.Model)
+	}
 	fmt.Fprintf(b, "\nWeather data by Open-Meteo.com, air by CAMS ENSEMBLE (Copernicus).\n")
 	_, err := io.WriteString(out, b.String())
+	return err
+}
+
+func devices(ctx context.Context, a *app.App, name string, out io.Writer) error {
+	p, err := placeFor(ctx, a, name)
+	if err != nil {
+		return err
+	}
+	found, err := a.Devices(ctx, p)
+	for _, d := range found {
+		index := "-"
+		if d.Index != nil {
+			index = fmt.Sprintf("%.0f %s", *d.Index, d.Scale)
+		}
+		fmt.Fprintf(out, "%5.1f km %-2s  %-7s %-32s", d.Km, d.Direction(p.Lat, p.Lon), index, d.Name)
+		for _, key := range []string{"pm2_5", "pm10", "nitrogen_dioxide", "ozone", "sulphur_dioxide"} {
+			if v, ok := d.Values[key]; ok {
+				fmt.Fprintf(out, "  %s %.1f", key, v)
+			}
+		}
+		fmt.Fprintln(out)
+	}
 	return err
 }
 

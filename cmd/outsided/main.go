@@ -33,7 +33,9 @@ func main() {
 		Version:    version.Version,
 		TrustProxy: os.Getenv("OUTSIDE_TRUST_PROXY") == "true",
 		Services: weather.Services{Forecast: os.Getenv("OUTSIDE_FORECAST_URL"), Air: os.Getenv("OUTSIDE_AIR_URL"),
-			Search: os.Getenv("OUTSIDE_SEARCH_URL"), Address: os.Getenv("OUTSIDE_ADDRESS_URL"), Alerts: os.Getenv("OUTSIDE_ALERTS_URL")},
+			Search: os.Getenv("OUTSIDE_SEARCH_URL"), Address: os.Getenv("OUTSIDE_ADDRESS_URL"), Alerts: os.Getenv("OUTSIDE_ALERTS_URL"),
+			Sensors: os.Getenv("OUTSIDE_SENSORS_URL"), Official: os.Getenv("OUTSIDE_OFFICIAL_URL"), Token: os.Getenv("OUTSIDE_WAQI_TOKEN")},
+		Tiles: os.Getenv("OUTSIDE_TILES_URL"),
 	})
 	if err != nil {
 		log.Fatal(err)

@@ -34,9 +34,13 @@ var Choices = map[string][]string{
 	"air_index": {"auto", "eu", "us"},
 	"sensitive": {"no", "yes"},
 	"theme":     themes.Names(),
+	// Where the numbers are from (shared/sources.json).
+	"weather_model": weather.Keys(weather.Sourced.Models),
+	"air_source":    weather.Keys(weather.Sourced.Air),
+	"air_pick":      weather.Keys(weather.Sourced.Picks),
 }
 
-var free = []string{"server", "password", "password_cmd", "forecast_url", "air_url", "search_url", "address_url", "alerts_url"}
+var free = []string{"server", "password", "password_cmd", "forecast_url", "air_url", "search_url", "address_url", "alerts_url", "sensors_url", "official_url", "waqi_token"}
 
 // Dir is where the file lives.
 func Dir() string { return filepath.Join(xdg("XDG_CONFIG_HOME", ".config"), "outside") }
@@ -171,12 +175,13 @@ func (c *Config) Set(key, value string) error {
 
 // Options are the settings a report depends on.
 func (c *Config) Options() weather.Options {
-	return weather.Options{Units: c.Get("units"), Index: c.Get("air_index"), Sensitive: c.Get("sensitive") == "yes"}
+	return weather.Options{Units: c.Get("units"), Index: c.Get("air_index"), Sensitive: c.Get("sensitive") == "yes", Pick: c.Get("air_pick")}
 }
 
 // Services are the addresses of the weather services.
 func (c *Config) Services() weather.Services {
-	return weather.Services{Forecast: c.Get("forecast_url"), Air: c.Get("air_url"), Search: c.Get("search_url"), Address: c.Get("address_url"), Alerts: c.Get("alerts_url")}
+	return weather.Services{Forecast: c.Get("forecast_url"), Air: c.Get("air_url"), Search: c.Get("search_url"), Address: c.Get("address_url"), Alerts: c.Get("alerts_url"),
+		Sensors: c.Get("sensors_url"), Official: c.Get("official_url"), Token: c.Get("waqi_token")}
 }
 
 // Password is the server's: from $OUTSIDE_PASSWORD, the file, or the

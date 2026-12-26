@@ -36,6 +36,11 @@ for line in ["runAsNonRoot: true", "readOnlyRootFilesystem: true", "allowPrivile
              "automountServiceAccountToken: false", "claimName: weather", "{name: outside, key: password}"]:
     assert line in pod, line
 assert "OUTSIDE_FORECAST_URL" not in pod and "TRUST_PROXY" not in pod and "initContainers" not in pod
+assert "WAQI" not in pod
+
+pod = render(secret={"existingSecret": "outside", "officialTokenKey": "waqi"}, services={"tiles": "https://t.example.org/{z}/{x}/{y}.png"})["Deployment"]
+assert re.search(r"OUTSIDE_WAQI_TOKEN\s+valueFrom:\s+secretKeyRef: {name: outside, key: waqi}", pod)
+assert re.search(r'OUTSIDE_TILES_URL\s+value: "https://t.example.org/{z}/{x}/{y}.png"', pod)
 
 docs = render(extraInitContainers=[{"name": "nfs-check", "image": "busybox"}])
 assert re.search(r"initContainers:\n\s+- image: busybox\n\s+name: nfs-check\n\s+containers:", docs["Deployment"])

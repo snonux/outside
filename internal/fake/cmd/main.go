@@ -53,7 +53,7 @@ func runServer(addr, services string, now func() time.Time) error {
 		return err
 	}
 	s, err := server.New(server.Config{Password: "dev-password", Data: dir, Version: "dev", Now: now,
-		Services: weather.Services{Forecast: services, Air: services, Search: services, Address: services, Alerts: services}})
+		Services: weather.Services{Forecast: services, Air: services, Search: services, Address: services, Alerts: services, Sensors: services, Official: services, Token: "token"}, Tiles: services + "/tile/{z}/{x}/{y}.png"})
 	if err != nil {
 		return err
 	}

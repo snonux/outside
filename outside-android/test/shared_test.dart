@@ -10,7 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:outside/places/places.dart';
 import 'package:outside/weather/address.dart';
 import 'package:outside/weather/alerts.dart';
+import 'package:outside/weather/measure.dart';
 import 'package:outside/weather/report.dart';
+import 'package:outside/weather/sources.dart';
+import 'package:outside/weather/stations.dart';
 import 'harness.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
@@ -45,14 +48,14 @@ Map<String, dynamic> asJson(Report r) {
         ? null
         : {
             'scale': a.scale.key, 'scale_label': a.scale.label, 'index': a.index, 'band': a.band.key, 'text': a.band.label,
-            'main': a.main, 'advice': a.advice, 'cleanest': a.cleanest,
+            'main': a.main, 'advice': a.advice, 'cleanest': a.cleanest, 'source': a.source, 'measured': a.measured, 'calculated': a.calculated,
             'pollutants': [
               for (final p in a.pollutants)
-                {'key': p.key, 'label': p.label, 'about': p.about, 'value': p.value, 'index': p.index, 'band': p.band, 'text': p.text},
+                {'key': p.key, 'label': p.label, 'about': p.about, 'value': p.value, 'index': p.index, 'band': p.band, 'text': p.text, 'measured': p.measured},
             ],
           },
     'pollen': [for (final p in r.pollen) {'label': p.label, 'value': p.value, 'level': p.level, 'text': p.text, 'band': p.band}],
-    'moon': {'phase': r.moonPhase, 'text': r.moonText}, 'alerts': [for (final x in r.alerts) x.toJson()], 'alerts_ok': r.alertsOk,
+    'moon': {'phase': r.moonPhase, 'text': r.moonText}, 'alerts': [for (final x in r.alerts) x.toJson()], 'alerts_ok': r.alertsOk, 'model': r.model,
   };
 }
 
@@ -60,7 +63,7 @@ void main() {
   setUpAll(tz.initializeTimeZones);
 
   test('the copies of the shared files are up to date', () {
-    for (final f in ['themes', 'codes', 'health']) {
+    for (final f in ['themes', 'codes', 'health', 'sources']) {
       expect(File('assets/shared/$f.json').readAsStringSync(), File('../shared/$f.json').readAsStringSync(), reason: 'run `just shared`');
     }
   });
@@ -74,6 +77,43 @@ void main() {
           Options(units: row['units'] as String, index: row['index'] as String, sensitive: row['sensitive'] as bool), tables());
       expect(asJson(r), row['report'], reason: '${row['file']} ${row['units']} ${row['now']}');
     }
+  });
+
+  test('the same air from the same devices', () {
+    final rows = jsonDecode(File('../testdata/measured.json').readAsStringSync()) as List;
+    final sofia = readJson('../testdata/raw_sofia.json');
+    for (final row in rows.cast<Map<String, dynamic>>()) {
+      final raw = Raw.fromJson({...sofia, 'sources': row['sources'], 'stations': row['stations'], 'stations_fail': row['stations_fail']});
+      final r = buildReport(raw, DateTime.fromMillisecondsSinceEpoch((row['now'] as int) * 1000),
+          Options(units: row['units'] as String, pick: row['pick'] as String? ?? 'median'), tables());
+      final got = {'model': r.model, 'air': asJson(r)['air'], 'hour': r.hours[r.nowIndex].air, 'next': r.hours[r.nowIndex + 1].air, 'day': r.days.first.air};
+      expect(got, {for (final k in got.keys) k: row[k]}, reason: '${row['sources']} ${row['pick']}');
+    }
+  });
+
+  test('devices alone make a report of the air', () {
+    final row = (jsonDecode(File('../testdata/measured.json').readAsStringSync()) as List).first as Map<String, dynamic>;
+    final raw = Raw.fromJson({...readJson('../testdata/raw_delhi.json'), 'air': null, 'sources': row['sources']});
+    final near = [for (final s in row['stations'] as List) Station.fromJson({...s as Map<String, dynamic>, 'time': raw.fetched})];
+    final r = buildReport(Raw(fetched: raw.fetched, forecast: raw.forecast, sources: raw.sources, stations: near),
+        DateTime.fromMillisecondsSinceEpoch(raw.fetched * 1000), const Options(), tables());
+    expect((r.air!.index, r.air!.calculated, r.air!.pollutants.length), (44, null, 2));
+  });
+
+  test('what the services with the measurements say', () {
+    final f = readJson('../testdata/stations.json');
+    expect([for (final s in parseSensors(f['sensors'])) s.toJson()], f['want_sensors']);
+    expect([for (final s in parseOfficial(f['bounds'] as List)) s.toJson()], f['want_bounds']);
+    final feed = parseFeed(f['feed'] as Map<String, dynamic>, tables());
+    expect(feed.toJson(), f['want_feed']);
+    expect(Reading.of(feed, const Options(), tables()).scale.key, 'eu');
+    expect(Reading.of(parseOfficial(f['bounds'] as List).single, const Options(), tables()).scale.key, 'us');
+  });
+
+  test('the gaps of a model are closed', () {
+    final both = fill({'timezone': 'X', 'hourly': {'time': [1, 2, 3], 'a': [5, null, null]}}, {'hourly': {'time': [2, 3], 'a': [7, null], 'uv': [1, 2]}, 'current': {'b': 1}});
+    expect(both['hourly'], {'time': [1, 2, 3], 'a': [5, 7, null], 'uv': [null, 1, 2]});
+    expect(both['current'], {'b': 1});
   });
 
   test('a forecast that is too old says so', () {

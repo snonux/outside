@@ -10,6 +10,9 @@ import 'dart:io';
 import 'address.dart';
 import 'alerts.dart';
 import 'report.dart';
+import 'sources.dart';
+import 'stations.dart';
+import 'tables.dart';
 
 /// What went wrong, as a sentence for the screen.
 class ServiceException implements Exception {
@@ -22,10 +25,13 @@ class ServiceException implements Exception {
 /// Fetches an address; an interface so that tests need no network.
 typedef Get = Future<({int status, String body})> Function(Uri uri);
 
+/// How the app introduces itself to the services.
+const userAgent = 'outside (https://github.com/snonux/outside)';
+
 Future<({int status, String body})> httpGet(Uri uri) async {
   final client = HttpClient()
     ..connectionTimeout = const Duration(seconds: 10)
-    ..userAgent = 'outside (https://github.com/snonux/outside)';
+    ..userAgent = userAgent;
   try {
     final res = await (await client.getUrl(uri)).close().timeout(const Duration(seconds: 15));
     return (status: res.statusCode, body: await res.transform(utf8.decoder).join().timeout(const Duration(seconds: 15)));
@@ -42,8 +48,12 @@ Future<({int status, String body})> httpGet(Uri uri) async {
 
 /// The addresses of the services, each a setting.
 class Services {
-  const Services({this.forecast = '', this.air = '', this.search = '', this.address = '', this.alerts = ''});
+  const Services({this.forecast = '', this.air = '', this.search = '', this.address = '', this.alerts = '', this.sensors = '', this.official = '', this.token = ''});
   final String forecast, air, search, address, alerts;
+
+  /// Sensor.Community, and the World Air Quality Index with one's own
+  /// token for it: without one it cannot be asked.
+  final String sensors, official, token;
 
   static const defaults = Services(
     forecast: 'https://api.open-meteo.com',
@@ -51,6 +61,8 @@ class Services {
     search: 'https://geocoding-api.open-meteo.com',
     address: 'https://nominatim.openstreetmap.org',
     alerts: 'https://alerts.kde.org',
+    sensors: 'https://data.sensor.community',
+    official: 'https://api.waqi.info',
   );
 
   static String _or(String mine, String standard) {
@@ -64,6 +76,9 @@ class Services {
         search: _or(search, defaults.search),
         address: _or(address, defaults.address),
         alerts: _or(alerts, defaults.alerts),
+        sensors: _or(sensors, defaults.sensors),
+        official: _or(official, defaults.official),
+        token: token.trim(),
       );
 }
 
@@ -74,7 +89,10 @@ class Found {
 }
 
 class WeatherClient {
-  WeatherClient({Services services = const Services(), this.get = httpGet}) : services = services.filled();
+  WeatherClient({Services services = const Services(), this.get = httpGet, this.tables}) : services = services.filled();
+
+  /// Needed to choose sources and to read what devices measure.
+  final Tables? tables;
   final Services services;
   final Get get;
 
@@ -94,23 +112,39 @@ class WeatherClient {
 
   /// Everything about a place. Only the forecast is needed: without the
   /// air or the warnings the report says that they are missing.
-  Future<Raw> fetch(double lat, double lon, DateTime now) async {
-    final air = _json('${services.air}/v1/air-quality?${_where(lat, lon)}&forecast_days=5&hourly=$_air')
-        .then<Map<String, dynamic>?>((j) => j as Map<String, dynamic>?)
+  Future<Raw> fetch(double lat, double lon, DateTime now, [Sources chosen = const Sources()]) async {
+    final t = tables;
+    final sources = t == null ? const Sources() : chosen.known(t);
+    final air = _filled('${services.air}/v1/air-quality?${_where(lat, lon)}&forecast_days=5&hourly=$_air', '&domains=', t?.air(sources.air).domain ?? '')
+        .then<Map<String, dynamic>?>((j) => j)
         .catchError((Object _) => null);
     final alerts = _alerts(lat, lon).then<List<Alert>?>((a) => a).catchError((Object _) => null);
-    final forecast = await _json('${services.forecast}/v1/forecast?${_where(lat, lon)}&past_days=1&forecast_days=10&current=$_current'
-        '&hourly=$_hourly&daily=$_daily&minutely_15=precipitation&forecast_minutely_15=9');
-    if (forecast is! Map<String, dynamic>) throw const ServiceException('The weather service sent something unreadable');
+    var fail = '';
+    final stations = nearby(lat, lon, sources).catchError((Object e) {
+      fail = e is ServiceException ? e.message : 'The measurements could not be read';
+      return const <Station>[];
+    });
+    final forecast = await _filled('${services.forecast}/v1/forecast?${_where(lat, lon)}&past_days=1&forecast_days=10&current=$_current'
+        '&hourly=$_hourly&daily=$_daily&minutely_15=precipitation&forecast_minutely_15=9',
+        '&models=', t?.model(sources.model).id ?? '');
     final warned = await alerts;
     return Raw(
-        fetched: now.millisecondsSinceEpoch ~/ 1000, forecast: forecast, air: await air, alerts: warned ?? const [], alertsOk: warned != null);
+        fetched: now.millisecondsSinceEpoch ~/ 1000, forecast: forecast, air: await air, alerts: warned ?? const [], alertsOk: warned != null,
+        sources: sources, stations: await stations, stationsFail: fail);
+  }
+
+  /// Asks one model and closes its gaps with the automatic choice.
+  Future<Map<String, dynamic>> _filled(String address, String param, String model) async {
+    final answers = await Future.wait([if (model.isNotEmpty) json('$address$param$model'), json(address)]);
+    final parts = answers.whereType<Map<String, dynamic>>().toList();
+    if (parts.length != answers.length) throw const ServiceException('The weather service sent something unreadable');
+    return parts.length == 1 ? parts.single : fill(parts.first, parts.last);
   }
 
   Future<List<Alert>> _alerts(double lat, double lon) async {
     const d = 0.001;
     String n(double v) => v.toStringAsFixed(3);
-    final ids = await _json('${services.alerts}/alert/area?min_lat=${n(lat - d)}&max_lat=${n(lat + d)}&min_lon=${n(lon - d)}&max_lon=${n(lon + d)}');
+    final ids = await json('${services.alerts}/alert/area?min_lat=${n(lat - d)}&max_lat=${n(lat + d)}&min_lon=${n(lon - d)}&max_lon=${n(lon + d)}');
     final out = <Alert>[];
     for (final id in (ids as List).cast<String>().take(20)) {
       final res = await get(Uri.parse('${services.alerts}/alert/${Uri.encodeComponent(id)}'));
@@ -123,7 +157,7 @@ class WeatherClient {
   }
 
   /// Reads JSON and turns the service's refusal into a sentence.
-  Future<Object?> _json(String address) async {
+  Future<Object?> json(String address) async {
     final Uri uri;
     try {
       uri = Uri.parse(address);
@@ -150,7 +184,7 @@ class WeatherClient {
     final at = parseCoords(query);
     if (at != null) return [Found('${at.$1.toStringAsFixed(2)}, ${at.$2.toStringAsFixed(2)}', '', '', at.$1, at.$2)];
     if (query.length < 2) return const [];
-    final j = await _json('${services.search}/v1/search?count=8&language=en&format=json&name=${Uri.encodeQueryComponent(query)}');
+    final j = await json('${services.search}/v1/search?count=8&language=en&format=json&name=${Uri.encodeQueryComponent(query)}');
     final results = j is Map ? j['results'] as List? ?? const [] : const [];
     return [
       for (final p in results.cast<Map<String, dynamic>>())
@@ -168,7 +202,7 @@ class WeatherClient {
     if (query.length < 3) return const [];
     try {
       return parseAddresses(
-          await _json('${services.address}/search?format=jsonv2&addressdetails=1&limit=8&accept-language=en&q=${Uri.encodeQueryComponent(query)}'));
+          await json('${services.address}/search?format=jsonv2&addressdetails=1&limit=8&accept-language=en&q=${Uri.encodeQueryComponent(query)}'));
     } on ServiceException catch (e) {
       throw ServiceException(e.message.replaceFirst('weather service', 'address search'));
     } on TypeError {

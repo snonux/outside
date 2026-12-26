@@ -1,6 +1,7 @@
 package weather
 
 import (
+	"cmp"
 	"encoding/json"
 	"flag"
 	"os"
@@ -12,7 +13,7 @@ import (
 	"git.buetow.org/outside/internal/fake"
 )
 
-var update = flag.Bool("update", false, "write testdata/golden.json anew")
+var update = flag.Bool("update", false, "write testdata/golden.json and measured.json anew")
 
 // golden is one row of testdata/golden.json: what a report says about
 // a file at a moment. The Dart tests check the same rows, which is what
@@ -54,7 +55,7 @@ func TestGolden(t *testing.T) {
 		for _, later := range []int64{0, 12 * 3600, 31 * 3600} {
 			g := golden{File: file, Now: raw.Fetched + later, Units: units[n%4], Index: "auto", Sensitive: n%3 == 0}
 			n++
-			r, err := Build(raw, time.Unix(g.Now, 0), Options{g.Units, g.Index, g.Sensitive})
+			r, err := Build(raw, time.Unix(g.Now, 0), Options{Units: g.Units, Index: g.Index, Sensitive: g.Sensitive})
 			if err != nil {
 				t.Fatal(file, err)
 			}
@@ -67,17 +68,87 @@ func TestGolden(t *testing.T) {
 			rows = append(rows, g)
 		}
 	}
+	checkFile(t, "../../testdata/golden.json", rows)
+}
+
+// checkFile compares with a file that the Dart tests read as well.
+func checkFile(t *testing.T, path string, rows any) {
+	t.Helper()
 	got, _ := json.MarshalIndent(rows, "", " ")
 	got = append(got, '\n')
-	const path = "../../testdata/golden.json"
 	if *update {
 		if err := os.WriteFile(path, got, 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	want, _ := os.ReadFile(path)
-	if string(want) != string(got) {
-		t.Error("reports differ from testdata/golden.json; if that is meant: go test ./internal/weather -update")
+	if want, _ := os.ReadFile(path); string(want) != string(got) {
+		t.Errorf("reports differ from %s; if that is meant: go test ./internal/weather -update", path)
+	}
+}
+
+// measuredRow is one row of testdata/measured.json: the air with devices
+// nearby. The rest of such a report is as in golden.json.
+type measuredRow struct {
+	Now          int64     `json:"now"`
+	Units        string    `json:"units"`
+	Pick         string    `json:"pick,omitempty"`
+	Sources      Sources   `json:"sources"`
+	Stations     []Station `json:"stations,omitempty"`
+	StationsFail string    `json:"stations_fail,omitempty"`
+
+	Model string   `json:"model"`
+	Air   *Air     `json:"air"`
+	Hour  *float64 `json:"hour"` // the index of the current hour
+	Next  *float64 `json:"next"` // and of the next, which nobody can measure
+	Day   *float64 `json:"day"`
+}
+
+// measuredRows are about the number of devices, their silence, the
+// chosen one, and what a report says of each.
+func measuredRows(at int64) []measuredRow {
+	device := func(id string, km, fine, coarse float64) Station {
+		return Station{ID: id, Name: "Sensor " + id[8:], Lat: 42.7, Lon: 23.32, Km: km, Time: at - 120, Values: map[string]float64{"pm2_5": fine, "pm10": coarse}}
+	}
+	three := []Station{device("sensors:1", 0.4, 61, 80), device("sensors:2", 0.9, 22, 31), device("sensors:3", 1.6, 17.5, 24)}
+	official := Station{ID: "official:7", Name: "Hipodruma", Km: 1.9, Time: at - 1800, Values: map[string]float64{"pm2_5": 3, "pm10": 9, "nitrogen_dioxide": 71, "ozone": 12, "sulphur_dioxide": 4}}
+	return []measuredRow{
+		{Sources: Sources{Air: "sensors"}, Stations: three},
+		{Sources: Sources{Air: "sensors"}, Stations: three, Pick: "nearest", Units: "us"},
+		{Sources: Sources{Air: "sensors"}, Stations: three[:2], Units: "uk"},
+		{Sources: Sources{Air: "sensors"}, Stations: three, Now: at + 6*3600}, // silent since
+		{Sources: Sources{Air: "sensors"}},
+		{Sources: Sources{Air: "sensors", Station: "sensors:9"}, Stations: three},
+		{Sources: Sources{Station: "official:7", Model: "ecmwf"}, Stations: []Station{official}},
+		{Sources: Sources{Station: "official:7"}},
+		{Sources: Sources{Air: "official"}, StationsFail: "the official stations need a token, see the settings"},
+		{Sources: Sources{Air: "global"}},
+		{Sources: Sources{Air: "europe"}},
+	}
+}
+
+func TestMeasured(t *testing.T) {
+	raw := load(t, "raw_sofia.json")
+	rows := measuredRows(raw.Fetched)
+	for i := range rows {
+		m := &rows[i]
+		m.Units, m.Now = cmp.Or(m.Units, "metric"), cmp.Or(m.Now, raw.Fetched)
+		raw.Sources, raw.Stations, raw.StationsFail = m.Sources, m.Stations, m.StationsFail
+		r, err := Build(raw, time.Unix(m.Now, 0), Options{Units: m.Units, Pick: m.Pick})
+		if err != nil {
+			t.Fatal(err)
+		}
+		m.Model, m.Air, m.Hour, m.Next, m.Day = r.Model, r.Air, r.Hours[r.NowIndex].Air, r.Hours[r.NowIndex+1].Air, r.Days[0].Air
+	}
+	checkFile(t, "../../testdata/measured.json", rows)
+}
+
+// Without the model's air the devices alone make a report.
+func TestMeasuredAlone(t *testing.T) {
+	raw := load(t, "raw_delhi.json") // half an hour off
+	raw.Air, raw.Sources, raw.Stations = nil, Sources{Air: "sensors"}, measuredRows(raw.Fetched)[0].Stations
+	r, err := Build(raw, time.Unix(raw.Fetched, 0), Options{})
+	if err != nil || r.Air == nil || r.Air.Index != 44 || r.Air.Calculated != nil || len(r.Air.Pollutants) != 2 || strings.Contains(r.Air.Source, "rest") {
+		t.Errorf("%v %+v", err, r.Air)
 	}
 }
 

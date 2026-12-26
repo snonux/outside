@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:outside/main.dart';
@@ -21,7 +22,7 @@ import 'package:outside_platform/outside_platform.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
 Map<String, dynamic> readJson(String path) => jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
-Tables tables() => Tables(readJson('assets/shared/codes.json'), readJson('assets/shared/health.json'));
+Tables tables() => Tables(readJson('assets/shared/codes.json'), readJson('assets/shared/health.json'), readJson('assets/shared/sources.json'));
 Themes themes() => Themes(readJson('assets/shared/themes.json'));
 
 class MemoryStore implements Store {
@@ -64,7 +65,7 @@ class FakePlatform implements OutsidePlatform {
 
 /// Open-Meteo and the alert server, from the recorded answers.
 class FakeServices {
-  bool online = true, alertsWork = true, air = true;
+  bool online = true, alertsWork = true, air = true, sensorsWork = true;
   String? warning;
   final asked = <Uri>[];
 
@@ -112,6 +113,12 @@ class FakeServices {
         };
       case '/search':
         body = q['q'] == 'nowhere' ? <Object>[] : readJson('../testdata/addresses.json')['answer'];
+      case final path when path.startsWith('/airrohr/v1/'):
+        if (!sensorsWork) return (status: 503, body: '');
+        body = _sensors(path);
+      case final path when path.startsWith('/v2/map/bounds') || path.startsWith('/feed/'):
+        final f = readJson('../testdata/stations.json');
+        body = q['token'] == 'token' ? {'status': 'ok', 'data': path.startsWith('/feed/') ? f['feed'] : f['bounds']} : {'status': 'error', 'data': 'Invalid key'};
       case '/alert/area':
         if (!alertsWork) return (status: 503, body: '');
         body = [if (warning != null) 'one'];
@@ -120,6 +127,29 @@ class FakeServices {
     }
     return (status: 200, body: jsonEncode(body));
   }
+}
+
+/// Five dust sensors around Sofia, each a bit further away and dirtier;
+/// one of them, when it is asked for.
+List<Object> _sensors(String path) {
+  final one = RegExp(r'/sensor/(\d+)/').firstMatch(path)?[1];
+  final at = recorded().toUtc().toIso8601String().substring(0, 19).replaceFirst('T', ' ');
+  return [
+    for (var i = 1; i <= 5; i++)
+      if (one == null || one == '$i')
+        {
+          'timestamp': at,
+          'location': {'latitude': '${42.70 + i * .003}', 'longitude': '${23.32 + (i.isEven ? .004 : -.004) * i}', 'indoor': 0},
+          'sensor': {'id': i},
+          'sensordatavalues': [{'value_type': 'P2', 'value': '${i * 10}'}, {'value_type': 'P1', 'value': '${i * 12}'}],
+        },
+  ];
+}
+
+/// A map without a network: nothing but its colour.
+class NoTiles extends TileProvider {
+  @override
+  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) => MemoryImage(TileProvider.transparentImage);
 }
 
 class App {
@@ -144,7 +174,7 @@ Env fakeEnv(FakeServices services, {List<String> towns = const [], Map<String, S
     store.write('places.json', jsonEncode(list.toJson()));
   }
   if (settings.isNotEmpty) store.write('settings.json', jsonEncode(settings));
-  return Env(store: store, secret: MemorySecret(), tables: tables(), get: services.get, platform: FakePlatform(), now: at);
+  return Env(store: store, secret: MemorySecret(), tables: tables(), get: services.get, platform: FakePlatform(), now: at, tiles: NoTiles.new);
 }
 
 Future<App> pumpApp(WidgetTester tester, Env env, {Size size = const Size(411, 891), double textScale = 1}) async {

@@ -1,5 +1,6 @@
-0.2.1
-* Rain, snow, gusts and UV are shown at the right time. Until now they were one hour late.
-* "Rain in about ... minutes" is right to the quarter of an hour, and no longer announces rain that is unlikely.
+0.3.0
+* Choose where the weather and the air come from: Settings, Sources. Air can be measured by citizens' sensors near you, or by official stations with a free token of your own.
+* A map of the devices that measure: open "Air", then "Devices on the map". Tap one to let it stand for your place.
+* The air says where its numbers are from.
 
 See https://github.com/snonux/outside/blob/main/CHANGELOG.md

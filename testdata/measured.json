@@ -1,0 +1,1037 @@
+[
+ {
+  "now": 1778746800,
+  "units": "metric",
+  "sources": {
+   "air": "sensors"
+  },
+  "stations": [
+   {
+    "id": "sensors:1",
+    "name": "Sensor 1",
+    "lat": 42.7,
+    "lon": 23.32,
+    "time": 1778746680,
+    "km": 0.4,
+    "values": {
+     "pm10": 80,
+     "pm2_5": 61
+    }
+   },
+   {
+    "id": "sensors:2",
+    "name": "Sensor 2",
+    "lat": 42.7,
+    "lon": 23.32,
+    "time": 1778746680,
+    "km": 0.9,
+    "values": {
+     "pm10": 31,
+     "pm2_5": 22
+    }
+   },
+   {
+    "id": "sensors:3",
+    "name": "Sensor 3",
+    "lat": 42.7,
+    "lon": 23.32,
+    "time": 1778746680,
+    "km": 1.6,
+    "values": {
+     "pm10": 24,
+     "pm2_5": 17.5
+    }
+   }
+  ],
+  "model": "",
+  "air": {
+   "scale": "eu",
+   "scale_label": "European index",
+   "index": 44,
+   "band": "moderate",
+   "text": "Moderate",
+   "main": "PM2.5",
+   "advice": "Fine for your usual activities outside.",
+   "cleanest": "01:00 to 04:00 tomorrow",
+   "pollutants": [
+    {
+     "key": "pm2_5",
+     "label": "PM2.5",
+     "about": "Fine dust from burning: heating, traffic, wildfires. It reaches deep into the lungs.",
+     "value": 22,
+     "index": 44,
+     "band": "moderate",
+     "text": "Moderate",
+     "measured": true
+    },
+    {
+     "key": "pm10",
+     "label": "PM10",
+     "about": "Coarse dust: roads, building sites, desert dust.",
+     "value": 31,
+     "index": 31,
+     "band": "fair",
+     "text": "Fair",
+     "measured": true
+    },
+    {
+     "key": "nitrogen_dioxide",
+     "label": "NO₂",
+     "about": "From engines. Much higher beside a busy road.",
+     "value": 15.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "ozone",
+     "label": "Ozone",
+     "about": "Made by sunlight. Highest on hot afternoons, lowest in the morning.",
+     "value": 73.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "sulphur_dioxide",
+     "label": "SO₂",
+     "about": "From coal, ships and industry.",
+     "value": 3.4,
+     "index": 3,
+     "band": "good",
+     "text": "Good",
+     "measured": false
+    }
+   ],
+   "source": "PM2.5 and PM10 measured: the middle of 3 devices within 1.6 km (Sensor.Community). The rest is calculated.",
+   "measured": true,
+   "calculated": 27
+  },
+  "hour": 44,
+  "next": 29,
+  "day": 50
+ },
+ {
+  "now": 1778746800,
+  "units": "us",
+  "pick": "nearest",
+  "sources": {
+   "air": "sensors"
+  },
+  "stations": [
+   {
+    "id": "sensors:1",
+    "name": "Sensor 1",
+    "lat": 42.7,
+    "lon": 23.32,
+    "time": 1778746680,
+    "km": 0.4,
+    "values": {
+     "pm10": 80,
+     "pm2_5": 61
+    }
+   },
+   {
+    "id": "sensors:2",
+    "name": "Sensor 2",
+    "lat": 42.7,
+    "lon": 23.32,
+    "time": 1778746680,
+    "km": 0.9,
+    "values": {
+     "pm10": 31,
+     "pm2_5": 22
+    }
+   },
+   {
+    "id": "sensors:3",
+    "name": "Sensor 3",
+    "lat": 42.7,
+    "lon": 23.32,
+    "time": 1778746680,
+    "km": 1.6,
+    "values": {
+     "pm10": 24,
+     "pm2_5": 17.5
+    }
+   }
+  ],
+  "model": "",
+  "air": {
+   "scale": "us",
+   "scale_label": "US index",
+   "index": 154,
+   "band": "poor",
+   "text": "Unhealthy",
+   "main": "PM2.5",
+   "advice": "Reduce long or hard exercise outside.",
+   "cleanest": "2 am to 5 am tomorrow",
+   "pollutants": [
+    {
+     "key": "pm2_5",
+     "label": "PM2.5",
+     "about": "Fine dust from burning: heating, traffic, wildfires. It reaches deep into the lungs.",
+     "value": 61,
+     "index": 154,
+     "band": "poor",
+     "text": "Unhealthy",
+     "measured": true
+    },
+    {
+     "key": "pm10",
+     "label": "PM10",
+     "about": "Coarse dust: roads, building sites, desert dust.",
+     "value": 80,
+     "index": 63,
+     "band": "fair",
+     "text": "Moderate",
+     "measured": true
+    },
+    {
+     "key": "nitrogen_dioxide",
+     "label": "NO₂",
+     "about": "From engines. Much higher beside a busy road.",
+     "value": 15.1,
+     "index": 8,
+     "band": "good",
+     "text": "Good",
+     "measured": false
+    },
+    {
+     "key": "ozone",
+     "label": "Ozone",
+     "about": "Made by sunlight. Highest on hot afternoons, lowest in the morning.",
+     "value": 73.1,
+     "index": 34,
+     "band": "good",
+     "text": "Good",
+     "measured": false
+    },
+    {
+     "key": "sulphur_dioxide",
+     "label": "SO₂",
+     "about": "From coal, ships and industry.",
+     "value": 3.4,
+     "index": 2,
+     "band": "good",
+     "text": "Good",
+     "measured": false
+    }
+   ],
+   "source": "PM2.5 and PM10 measured 0.2 mi away by Sensor 1 (Sensor.Community). The rest is calculated.",
+   "measured": true,
+   "calculated": 48
+  },
+  "hour": 154,
+  "next": 43,
+  "day": 154
+ },
+ {
+  "now": 1778746800,
+  "units": "uk",
+  "sources": {
+   "air": "sensors"
+  },
+  "stations": [
+   {
+    "id": "sensors:1",
+    "name": "Sensor 1",
+    "lat": 42.7,
+    "lon": 23.32,
+    "time": 1778746680,
+    "km": 0.4,
+    "values": {
+     "pm10": 80,
+     "pm2_5": 61
+    }
+   },
+   {
+    "id": "sensors:2",
+    "name": "Sensor 2",
+    "lat": 42.7,
+    "lon": 23.32,
+    "time": 1778746680,
+    "km": 0.9,
+    "values": {
+     "pm10": 31,
+     "pm2_5": 22
+    }
+   }
+  ],
+  "model": "",
+  "air": {
+   "scale": "eu",
+   "scale_label": "European index",
+   "index": 55,
+   "band": "moderate",
+   "text": "Moderate",
+   "main": "PM2.5",
+   "advice": "Fine for your usual activities outside.",
+   "cleanest": "01:00 to 04:00 tomorrow",
+   "pollutants": [
+    {
+     "key": "pm2_5",
+     "label": "PM2.5",
+     "about": "Fine dust from burning: heating, traffic, wildfires. It reaches deep into the lungs.",
+     "value": 41.5,
+     "index": 55,
+     "band": "moderate",
+     "text": "Moderate",
+     "measured": true
+    },
+    {
+     "key": "pm10",
+     "label": "PM10",
+     "about": "Coarse dust: roads, building sites, desert dust.",
+     "value": 55.5,
+     "index": 43,
+     "band": "moderate",
+     "text": "Moderate",
+     "measured": true
+    },
+    {
+     "key": "nitrogen_dioxide",
+     "label": "NO₂",
+     "about": "From engines. Much higher beside a busy road.",
+     "value": 15.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "ozone",
+     "label": "Ozone",
+     "about": "Made by sunlight. Highest on hot afternoons, lowest in the morning.",
+     "value": 73.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "sulphur_dioxide",
+     "label": "SO₂",
+     "about": "From coal, ships and industry.",
+     "value": 3.4,
+     "index": 3,
+     "band": "good",
+     "text": "Good",
+     "measured": false
+    }
+   ],
+   "source": "PM2.5 and PM10 measured: the middle of 2 devices within 0.6 mi (Sensor.Community). The rest is calculated.",
+   "measured": true,
+   "calculated": 27
+  },
+  "hour": 55,
+  "next": 29,
+  "day": 55
+ },
+ {
+  "now": 1778768400,
+  "units": "metric",
+  "sources": {
+   "air": "sensors"
+  },
+  "stations": [
+   {
+    "id": "sensors:1",
+    "name": "Sensor 1",
+    "lat": 42.7,
+    "lon": 23.32,
+    "time": 1778746680,
+    "km": 0.4,
+    "values": {
+     "pm10": 80,
+     "pm2_5": 61
+    }
+   },
+   {
+    "id": "sensors:2",
+    "name": "Sensor 2",
+    "lat": 42.7,
+    "lon": 23.32,
+    "time": 1778746680,
+    "km": 0.9,
+    "values": {
+     "pm10": 31,
+     "pm2_5": 22
+    }
+   },
+   {
+    "id": "sensors:3",
+    "name": "Sensor 3",
+    "lat": 42.7,
+    "lon": 23.32,
+    "time": 1778746680,
+    "km": 1.6,
+    "values": {
+     "pm10": 24,
+     "pm2_5": 17.5
+    }
+   }
+  ],
+  "model": "",
+  "air": {
+   "scale": "eu",
+   "scale_label": "European index",
+   "index": 43,
+   "band": "moderate",
+   "text": "Moderate",
+   "main": "NO₂",
+   "advice": "Fine for your usual activities outside.",
+   "cleanest": "01:00 to 04:00 tomorrow",
+   "pollutants": [
+    {
+     "key": "pm2_5",
+     "label": "PM2.5",
+     "about": "Fine dust from burning: heating, traffic, wildfires. It reaches deep into the lungs.",
+     "value": 12.4,
+     "index": 35,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "pm10",
+     "label": "PM10",
+     "about": "Coarse dust: roads, building sites, desert dust.",
+     "value": 24.6,
+     "index": 26,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "nitrogen_dioxide",
+     "label": "NO₂",
+     "about": "From engines. Much higher beside a busy road.",
+     "value": 29.6,
+     "index": 43,
+     "band": "moderate",
+     "text": "Moderate",
+     "measured": false
+    },
+    {
+     "key": "ozone",
+     "label": "Ozone",
+     "about": "Made by sunlight. Highest on hot afternoons, lowest in the morning.",
+     "value": 75.7,
+     "index": 28,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "sulphur_dioxide",
+     "label": "SO₂",
+     "about": "From coal, ships and industry.",
+     "value": 3.8,
+     "index": 4,
+     "band": "good",
+     "text": "Good",
+     "measured": false
+    }
+   ],
+   "source": "No device nearby reports right now, so this is calculated by a model for the area.",
+   "measured": false,
+   "calculated": null
+  },
+  "hour": 43,
+  "next": 48,
+  "day": 50
+ },
+ {
+  "now": 1778746800,
+  "units": "metric",
+  "sources": {
+   "air": "sensors"
+  },
+  "model": "",
+  "air": {
+   "scale": "eu",
+   "scale_label": "European index",
+   "index": 27,
+   "band": "fair",
+   "text": "Fair",
+   "main": "PM2.5",
+   "advice": "Fine for everything outside.",
+   "cleanest": "01:00 to 04:00 tomorrow",
+   "pollutants": [
+    {
+     "key": "pm2_5",
+     "label": "PM2.5",
+     "about": "Fine dust from burning: heating, traffic, wildfires. It reaches deep into the lungs.",
+     "value": 8.7,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "pm10",
+     "label": "PM10",
+     "about": "Coarse dust: roads, building sites, desert dust.",
+     "value": 19.5,
+     "index": 23,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "nitrogen_dioxide",
+     "label": "NO₂",
+     "about": "From engines. Much higher beside a busy road.",
+     "value": 15.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "ozone",
+     "label": "Ozone",
+     "about": "Made by sunlight. Highest on hot afternoons, lowest in the morning.",
+     "value": 73.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "sulphur_dioxide",
+     "label": "SO₂",
+     "about": "From coal, ships and industry.",
+     "value": 3.4,
+     "index": 3,
+     "band": "good",
+     "text": "Good",
+     "measured": false
+    }
+   ],
+   "source": "No device nearby reports right now, so this is calculated by a model for the area.",
+   "measured": false,
+   "calculated": null
+  },
+  "hour": 27,
+  "next": 29,
+  "day": 50
+ },
+ {
+  "now": 1778746800,
+  "units": "metric",
+  "sources": {
+   "air": "sensors",
+   "station": "sensors:9"
+  },
+  "stations": [
+   {
+    "id": "sensors:1",
+    "name": "Sensor 1",
+    "lat": 42.7,
+    "lon": 23.32,
+    "time": 1778746680,
+    "km": 0.4,
+    "values": {
+     "pm10": 80,
+     "pm2_5": 61
+    }
+   },
+   {
+    "id": "sensors:2",
+    "name": "Sensor 2",
+    "lat": 42.7,
+    "lon": 23.32,
+    "time": 1778746680,
+    "km": 0.9,
+    "values": {
+     "pm10": 31,
+     "pm2_5": 22
+    }
+   },
+   {
+    "id": "sensors:3",
+    "name": "Sensor 3",
+    "lat": 42.7,
+    "lon": 23.32,
+    "time": 1778746680,
+    "km": 1.6,
+    "values": {
+     "pm10": 24,
+     "pm2_5": 17.5
+    }
+   }
+  ],
+  "model": "",
+  "air": {
+   "scale": "eu",
+   "scale_label": "European index",
+   "index": 44,
+   "band": "moderate",
+   "text": "Moderate",
+   "main": "PM2.5",
+   "advice": "Fine for your usual activities outside.",
+   "cleanest": "01:00 to 04:00 tomorrow",
+   "pollutants": [
+    {
+     "key": "pm2_5",
+     "label": "PM2.5",
+     "about": "Fine dust from burning: heating, traffic, wildfires. It reaches deep into the lungs.",
+     "value": 22,
+     "index": 44,
+     "band": "moderate",
+     "text": "Moderate",
+     "measured": true
+    },
+    {
+     "key": "pm10",
+     "label": "PM10",
+     "about": "Coarse dust: roads, building sites, desert dust.",
+     "value": 31,
+     "index": 31,
+     "band": "fair",
+     "text": "Fair",
+     "measured": true
+    },
+    {
+     "key": "nitrogen_dioxide",
+     "label": "NO₂",
+     "about": "From engines. Much higher beside a busy road.",
+     "value": 15.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "ozone",
+     "label": "Ozone",
+     "about": "Made by sunlight. Highest on hot afternoons, lowest in the morning.",
+     "value": 73.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "sulphur_dioxide",
+     "label": "SO₂",
+     "about": "From coal, ships and industry.",
+     "value": 3.4,
+     "index": 3,
+     "band": "good",
+     "text": "Good",
+     "measured": false
+    }
+   ],
+   "source": "The device you chose is silent right now. PM2.5 and PM10 measured: the middle of 3 devices within 1.6 km (Sensor.Community). The rest is calculated.",
+   "measured": true,
+   "calculated": 27
+  },
+  "hour": 44,
+  "next": 29,
+  "day": 50
+ },
+ {
+  "now": 1778746800,
+  "units": "metric",
+  "sources": {
+   "model": "ecmwf",
+   "station": "official:7"
+  },
+  "stations": [
+   {
+    "id": "official:7",
+    "name": "Hipodruma",
+    "lat": 0,
+    "lon": 0,
+    "time": 1778745000,
+    "km": 1.9,
+    "values": {
+     "nitrogen_dioxide": 71,
+     "ozone": 12,
+     "pm10": 9,
+     "pm2_5": 3,
+     "sulphur_dioxide": 4
+    }
+   }
+  ],
+  "model": "ECMWF",
+  "air": {
+   "scale": "eu",
+   "scale_label": "European index",
+   "index": 66,
+   "band": "poor",
+   "text": "Poor",
+   "main": "NO₂",
+   "advice": "Take hard exercise easier if your eyes or throat are sore.",
+   "cleanest": "01:00 to 04:00 tomorrow",
+   "pollutants": [
+    {
+     "key": "pm2_5",
+     "label": "PM2.5",
+     "about": "Fine dust from burning: heating, traffic, wildfires. It reaches deep into the lungs.",
+     "value": 3,
+     "index": 12,
+     "band": "good",
+     "text": "Good",
+     "measured": true
+    },
+    {
+     "key": "pm10",
+     "label": "PM10",
+     "about": "Coarse dust: roads, building sites, desert dust.",
+     "value": 9,
+     "index": 12,
+     "band": "good",
+     "text": "Good",
+     "measured": true
+    },
+    {
+     "key": "nitrogen_dioxide",
+     "label": "NO₂",
+     "about": "From engines. Much higher beside a busy road.",
+     "value": 71,
+     "index": 66,
+     "band": "poor",
+     "text": "Poor",
+     "measured": true
+    },
+    {
+     "key": "ozone",
+     "label": "Ozone",
+     "about": "Made by sunlight. Highest on hot afternoons, lowest in the morning.",
+     "value": 12,
+     "index": 4,
+     "band": "good",
+     "text": "Good",
+     "measured": true
+    },
+    {
+     "key": "sulphur_dioxide",
+     "label": "SO₂",
+     "about": "From coal, ships and industry.",
+     "value": 4,
+     "index": 4,
+     "band": "good",
+     "text": "Good",
+     "measured": true
+    }
+   ],
+   "source": "PM2.5, PM10, NO₂, Ozone and SO₂ measured 1.9 km away by Hipodruma (World Air Quality Index).",
+   "measured": true,
+   "calculated": 27
+  },
+  "hour": 66,
+  "next": 29,
+  "day": 66
+ },
+ {
+  "now": 1778746800,
+  "units": "metric",
+  "sources": {
+   "station": "official:7"
+  },
+  "model": "",
+  "air": {
+   "scale": "eu",
+   "scale_label": "European index",
+   "index": 27,
+   "band": "fair",
+   "text": "Fair",
+   "main": "PM2.5",
+   "advice": "Fine for everything outside.",
+   "cleanest": "01:00 to 04:00 tomorrow",
+   "pollutants": [
+    {
+     "key": "pm2_5",
+     "label": "PM2.5",
+     "about": "Fine dust from burning: heating, traffic, wildfires. It reaches deep into the lungs.",
+     "value": 8.7,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "pm10",
+     "label": "PM10",
+     "about": "Coarse dust: roads, building sites, desert dust.",
+     "value": 19.5,
+     "index": 23,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "nitrogen_dioxide",
+     "label": "NO₂",
+     "about": "From engines. Much higher beside a busy road.",
+     "value": 15.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "ozone",
+     "label": "Ozone",
+     "about": "Made by sunlight. Highest on hot afternoons, lowest in the morning.",
+     "value": 73.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "sulphur_dioxide",
+     "label": "SO₂",
+     "about": "From coal, ships and industry.",
+     "value": 3.4,
+     "index": 3,
+     "band": "good",
+     "text": "Good",
+     "measured": false
+    }
+   ],
+   "source": "The device you chose is silent right now, so this is calculated by a model for the area.",
+   "measured": false,
+   "calculated": null
+  },
+  "hour": 27,
+  "next": 29,
+  "day": 50
+ },
+ {
+  "now": 1778746800,
+  "units": "metric",
+  "sources": {
+   "air": "official"
+  },
+  "stations_fail": "the official stations need a token, see the settings",
+  "model": "",
+  "air": {
+   "scale": "eu",
+   "scale_label": "European index",
+   "index": 27,
+   "band": "fair",
+   "text": "Fair",
+   "main": "PM2.5",
+   "advice": "Fine for everything outside.",
+   "cleanest": "01:00 to 04:00 tomorrow",
+   "pollutants": [
+    {
+     "key": "pm2_5",
+     "label": "PM2.5",
+     "about": "Fine dust from burning: heating, traffic, wildfires. It reaches deep into the lungs.",
+     "value": 8.7,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "pm10",
+     "label": "PM10",
+     "about": "Coarse dust: roads, building sites, desert dust.",
+     "value": 19.5,
+     "index": 23,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "nitrogen_dioxide",
+     "label": "NO₂",
+     "about": "From engines. Much higher beside a busy road.",
+     "value": 15.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "ozone",
+     "label": "Ozone",
+     "about": "Made by sunlight. Highest on hot afternoons, lowest in the morning.",
+     "value": 73.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "sulphur_dioxide",
+     "label": "SO₂",
+     "about": "From coal, ships and industry.",
+     "value": 3.4,
+     "index": 3,
+     "band": "good",
+     "text": "Good",
+     "measured": false
+    }
+   ],
+   "source": "The official stations need a token, see the settings. Until then this is calculated by a model for the area.",
+   "measured": false,
+   "calculated": null
+  },
+  "hour": 27,
+  "next": 29,
+  "day": 50
+ },
+ {
+  "now": 1778746800,
+  "units": "metric",
+  "sources": {
+   "air": "global"
+  },
+  "model": "",
+  "air": {
+   "scale": "eu",
+   "scale_label": "European index",
+   "index": 27,
+   "band": "fair",
+   "text": "Fair",
+   "main": "PM2.5",
+   "advice": "Fine for everything outside.",
+   "cleanest": "01:00 to 04:00 tomorrow",
+   "pollutants": [
+    {
+     "key": "pm2_5",
+     "label": "PM2.5",
+     "about": "Fine dust from burning: heating, traffic, wildfires. It reaches deep into the lungs.",
+     "value": 8.7,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "pm10",
+     "label": "PM10",
+     "about": "Coarse dust: roads, building sites, desert dust.",
+     "value": 19.5,
+     "index": 23,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "nitrogen_dioxide",
+     "label": "NO₂",
+     "about": "From engines. Much higher beside a busy road.",
+     "value": 15.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "ozone",
+     "label": "Ozone",
+     "about": "Made by sunlight. Highest on hot afternoons, lowest in the morning.",
+     "value": 73.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "sulphur_dioxide",
+     "label": "SO₂",
+     "about": "From coal, ships and industry.",
+     "value": 3.4,
+     "index": 3,
+     "band": "good",
+     "text": "Good",
+     "measured": false
+    }
+   ],
+   "source": "Calculated by the global model for the area, not measured in your street.",
+   "measured": false,
+   "calculated": null
+  },
+  "hour": 27,
+  "next": 29,
+  "day": 50
+ },
+ {
+  "now": 1778746800,
+  "units": "metric",
+  "sources": {
+   "air": "europe"
+  },
+  "model": "",
+  "air": {
+   "scale": "eu",
+   "scale_label": "European index",
+   "index": 27,
+   "band": "fair",
+   "text": "Fair",
+   "main": "PM2.5",
+   "advice": "Fine for everything outside.",
+   "cleanest": "01:00 to 04:00 tomorrow",
+   "pollutants": [
+    {
+     "key": "pm2_5",
+     "label": "PM2.5",
+     "about": "Fine dust from burning: heating, traffic, wildfires. It reaches deep into the lungs.",
+     "value": 8.7,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "pm10",
+     "label": "PM10",
+     "about": "Coarse dust: roads, building sites, desert dust.",
+     "value": 19.5,
+     "index": 23,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "nitrogen_dioxide",
+     "label": "NO₂",
+     "about": "From engines. Much higher beside a busy road.",
+     "value": 15.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "ozone",
+     "label": "Ozone",
+     "about": "Made by sunlight. Highest on hot afternoons, lowest in the morning.",
+     "value": 73.1,
+     "index": 27,
+     "band": "fair",
+     "text": "Fair",
+     "measured": false
+    },
+    {
+     "key": "sulphur_dioxide",
+     "label": "SO₂",
+     "about": "From coal, ships and industry.",
+     "value": 3.4,
+     "index": 3,
+     "band": "good",
+     "text": "Good",
+     "measured": false
+    }
+   ],
+   "source": "Calculated by the European model for the area, not measured in your street.",
+   "measured": false,
+   "calculated": null
+  },
+  "hour": 27,
+  "next": 29,
+  "day": 50
+ }
+]

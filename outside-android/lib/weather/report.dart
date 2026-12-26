@@ -10,18 +10,32 @@ import 'dart:math' as math;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'alerts.dart';
+import 'measure.dart';
+import 'sources.dart';
+import 'stations.dart';
 import 'tables.dart';
 
 /// The choices that change what a report says.
 class Options {
-  const Options({this.units = 'metric', this.index = 'auto', this.sensitive = false});
+  const Options({this.units = 'metric', this.index = 'auto', this.sensitive = false, this.pick = 'median'});
   final String units, index;
+
+  /// Which of the devices nearby counts: median, nearest.
+  final String pick;
+
+  @override
+  bool operator ==(Object other) => other is Options && units == other.units && index == other.index && sensitive == other.sensitive && pick == other.pick;
+  @override
+  int get hashCode => Object.hash(units, index, sensitive, pick);
   final bool sensitive;
 }
 
 /// One fetch of a place, as the services sent it; this is what is kept.
 class Raw {
-  const Raw({required this.fetched, required this.forecast, this.air, this.alerts = const [], this.alertsOk = false});
+  const Raw({
+    required this.fetched, required this.forecast, this.air, this.alerts = const [], this.alertsOk = false,
+    this.sources = const Sources(), this.stations = const [], this.stationsFail = '',
+  });
 
   factory Raw.fromJson(Map<String, dynamic> j) => Raw(
         fetched: j['fetched'] as int,
@@ -29,6 +43,9 @@ class Raw {
         air: j['air'] as Map<String, dynamic>?,
         alerts: [for (final a in j['alerts'] as List? ?? const []) Alert.fromJson(a as Map<String, dynamic>)],
         alertsOk: j['alerts_ok'] as bool? ?? false,
+        sources: Sources.fromJson(j['sources'] as Map<String, dynamic>? ?? const {}),
+        stations: [for (final s in j['stations'] as List? ?? const []) Station.fromJson(s as Map<String, dynamic>)],
+        stationsFail: j['stations_fail'] as String? ?? '',
       );
 
   final int fetched; // unix seconds
@@ -37,15 +54,25 @@ class Raw {
   final List<Alert> alerts;
   final bool alertsOk;
 
+  /// Those the rest is from; the devices nearby, when one of the sources
+  /// measures; and why there are none.
+  final Sources sources;
+  final List<Station> stations;
+  final String stationsFail;
+
   String encode() => jsonEncode({
         'fetched': fetched,
         'forecast': forecast,
         'air': ?air,
         'alerts': [for (final a in alerts) a.toJson()],
         'alerts_ok': alertsOk,
+        'sources': sources.toJson(),
+        'stations': [for (final s in stations) s.toJson()],
+        'stations_fail': stationsFail,
       });
 
-  Raw withAir(Map<String, dynamic>? other) => Raw(fetched: fetched, forecast: forecast, air: other, alerts: alerts, alertsOk: alertsOk);
+  Raw withAir(Map<String, dynamic>? other) => Raw(
+      fetched: fetched, forecast: forecast, air: other, alerts: alerts, alertsOk: alertsOk, sources: sources, stations: stations, stationsFail: stationsFail);
 }
 
 class Units {
@@ -117,7 +144,10 @@ class Window {
 }
 
 class Pollutant {
-  const Pollutant(this.key, this.label, this.about, this.value, this.index, this.band, this.text);
+  const Pollutant(this.key, this.label, this.about, this.value, this.index, this.band, this.text, {this.measured = false});
+
+  /// By a device, not calculated.
+  final bool measured;
   final String key, label, about, band, text;
   final double value, index;
 }
@@ -125,8 +155,15 @@ class Pollutant {
 class Air {
   const Air({
     required this.scale, required this.index, required this.band, required this.main, required this.advice,
-    required this.cleanest, required this.pollutants,
+    required this.cleanest, required this.pollutants, this.source = '', this.measured = false, this.calculated,
   });
+
+  /// Where the numbers are from, in words.
+  final String source;
+  final bool measured;
+
+  /// What the model says, when [index] is from a device.
+  final double? calculated;
   final AirScale scale;
   final double index;
   final Band band;
@@ -162,6 +199,9 @@ class Report {
   final List<Hour> hours = [];
   final List<Day> days = [];
   String headline = '', yesterday = '';
+
+  /// The weather model chosen; empty: automatic.
+  String model = '';
 
   /// When rain begins within the next 24 hours; 0: it does not, or it
   /// rains already. For the notifications.
@@ -208,8 +248,12 @@ double round(double v, int digits) {
 String compassOf(double degrees) => const ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][(degrees / 45).round() % 8];
 
 /// Parallel lists with holes where a model has no value.
-class _Series {
-  _Series(Object? j) : _lists = j is Map<String, dynamic> ? j : const {};
+/// Parallel lists, with holes where a model has no value.
+class Series {
+  Series(Object? j) : _lists = j is Map<String, dynamic> ? j : const {};
+
+  /// One that can be changed without changing what is kept.
+  Series.copy(Object? j) : _lists = {if (j is Map<String, dynamic>) for (final e in j.entries) e.key: [...e.value as List]};
   final Map<String, dynamic> _lists;
 
   List<int?> get times => [for (final t in _lists['time'] as List? ?? const []) (t as num?)?.toInt()];
@@ -221,6 +265,23 @@ class _Series {
   }
 
   double or0(String name, int i) => at(name, i) ?? 0;
+
+  /// The hour a moment is in; -1: none of these.
+  int hourAt(int now) => times.indexWhere((t) => t != null && t <= now && now < t + 3600);
+
+  int addHour(int time) {
+    (_lists['time'] ??= <Object?>[]).add(time);
+    return (_lists['time'] as List).length - 1;
+  }
+
+  void set(String name, int i, double v) {
+    final list = [...(_lists[name] as List? ?? const [])];
+    while (list.length <= i) {
+      list.add(null);
+    }
+    list[i] = v;
+    _lists[name] = list;
+  }
 }
 
 const _wetProb = 40, _wetRain = 0.1;
@@ -240,15 +301,16 @@ Report buildReport(Raw raw, DateTime now, Options options, Tables tables) => _Bu
 class _Builder {
   _Builder(this.raw, DateTime at, this.opt, this.tables)
       : now = at.millisecondsSinceEpoch ~/ 1000,
-        f = _Series(raw.forecast['hourly']),
-        a = _Series(raw.air?['hourly']),
-        scale = opt.index == 'us' || (opt.index != 'eu' && opt.units == 'us') ? tables.us : tables.eu;
+        f = Series(raw.forecast['hourly']),
+        a = Series.copy(raw.air?['hourly']),
+        scale = tables.scale(opt);
 
   final Raw raw;
   final int now;
   final Options opt;
   final Tables tables;
-  final _Series f, a;
+  final Series f, a;
+  late final Measurement m;
   final AirScale scale;
   late final Report r;
 
@@ -264,6 +326,10 @@ class _Builder {
     r = Report._(raw.fetched, now, zone, location, Units.of(opt.units), opt.units != 'us');
     r.alerts = currentAlerts(raw.alerts, now);
     r.alertsOk = raw.alertsOk;
+    final model = tables.model(raw.sources.model);
+    if (model.id.isNotEmpty) r.model = model.label;
+    final hour = f.hourAt(now);
+    m = Measurement.into(a, raw: raw, now: now, scale: scale, options: opt, tables: tables, hour: hour < 0 ? null : f.times[hour]);
     _hours();
     _current();
     _days();
@@ -287,7 +353,7 @@ class _Builder {
     for (final (i, at) in f.times.indexed) {
       if (at == null || date(at).compareTo(today) < 0 || f.at('temperature_2m', i) == null) continue;
       final hour = _hour(at, (name) => f.or0(name, _during(name, i)));
-      final index = a.at(_indexVar(), air[at] ?? -1);
+      final index = a.at(scale.variable(), air[at] ?? -1);
       if (index != null) {
         hour.air = round(index, 0);
         hour.airBand = scale.band(hour.air!).key;
@@ -349,7 +415,7 @@ class _Builder {
   int _index(int time) => f.times.indexOf(time);
 
   void _days() {
-    final d = _Series(raw.forecast['daily']);
+    final d = Series(raw.forecast['daily']);
     final today = date(now);
     final t = r.local(now);
     final tomorrow = _date(tz.TZDateTime(r.location, t.year, t.month, t.day + 1, 12));
@@ -399,12 +465,9 @@ class _Builder {
     return '$n° ${diff > 0 ? 'warmer' : 'colder'} than yesterday';
   }
 
-  String _indexVar([String pollutant = '']) =>
-      '${scale.key == 'us' ? 'us_aqi' : 'european_aqi'}${pollutant.isEmpty ? '' : '_$pollutant'}';
-
   void _air() {
-    final i = a.times.indexWhere((t) => t != null && t <= now && now < t + 3600);
-    final value = a.at(_indexVar(), i);
+    final i = a.hourAt(now);
+    final value = a.at(scale.variable(), i);
     if (value == null) return;
     final index = round(value, 0);
     final band = scale.band(index);
@@ -412,11 +475,11 @@ class _Builder {
     var worst = -1.0;
     var main = '';
     for (final p in tables.pollutants) {
-      final v = a.at(p.key, i), s = a.at(_indexVar(p.key), i);
+      final v = a.at(p.key, i), s = a.at(scale.variable(p.key), i);
       if (v == null || s == null) continue;
       final sub = round(s, 0);
       final b = scale.band(sub);
-      parts.add(Pollutant(p.key, p.label, p.about, round(v, 1), sub, b.key, b.label));
+      parts.add(Pollutant(p.key, p.label, p.about, round(v, 1), sub, b.key, b.label, measured: m.keys.contains(p.key)));
       // The highest index, never the most micrograms.
       if (sub > worst) {
         worst = sub;
@@ -424,7 +487,7 @@ class _Builder {
       }
     }
     r.air = Air(scale: scale, index: index, band: band, main: band.key == 'good' ? '' : main,
-        advice: opt.sensitive ? band.sensitive : band.advice, cleanest: _cleanest(), pollutants: parts);
+        advice: opt.sensitive ? band.sensitive : band.advice, cleanest: _cleanest(), pollutants: parts, source: m.source, measured: m.keys.isNotEmpty, calculated: m.calculated);
   }
 
   /// Today's mean for each plant: the classes are made for it.
@@ -504,7 +567,7 @@ class _Builder {
   /// only in an hour in which rain is likely, so that this and the
   /// headline do not contradict each other.
   Soon _soon() {
-    final q = _Series(raw.forecast['minutely_15']);
+    final q = Series(raw.forecast['minutely_15']);
     final rain = <double>[];
     var text = '';
     bool? wetNow;

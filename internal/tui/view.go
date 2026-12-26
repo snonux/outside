@@ -28,6 +28,8 @@ func (m *Model) View() string {
 		body = m.themeView(w)
 	case modeHelp:
 		body = m.helpView(w)
+	case modeDevices:
+		body = m.devicesView(w)
 	default:
 		body = m.pageView(w)
 	}
@@ -68,6 +70,8 @@ func (m *Model) footer(w int) string {
 		keys = " type a name, or 42.70, 23.32   enter take   ^o addresses   esc back"
 	case modeTheme:
 		keys = " j k try   enter keep   esc back"
+	case modeDevices:
+		keys = " j k move   enter take the air from it   x from the settings again   esc back"
 	case modeHelp:
 		keys = " j k scroll   any other key back"
 	}
@@ -557,10 +561,18 @@ func (m *Model) airPanel(r *weather.Report, w int) []string {
 		out = append(out, m.pairs(facts, w)...)
 	}
 	out = append(out, "")
-	for _, line := range wrap("Calculated by a model (Copernicus CAMS) for the area, not measured in your street. Beside a busy road the air is worse.", w-4) {
+	for _, line := range wrap(a.Source+m.calculated(a), w-4) {
 		out = append(out, p.muted("  "+line))
 	}
 	return out
+}
+
+// calculated is what the model says, when the index is measured.
+func (m *Model) calculated(a *weather.Air) string {
+	if a.Calculated == nil {
+		return " Beside a busy road the air is worse. M shows what measures around here."
+	}
+	return fmt.Sprintf(" The model says %.0f.", *a.Calculated)
 }
 
 func (m *Model) alertPanel(r *weather.Report, w int) []string {
@@ -698,6 +710,7 @@ var helpText = [][2]string{
 	{"", "See more"},
 	{"enter", "all about the hour and its day"},
 	{"a", "air and pollen"},
+	{"M", "the devices that measure the air; enter takes one"},
 	{"W", "official warnings"},
 	{"esc", "back to the days"},
 	{"", "The rest"},
@@ -727,7 +740,8 @@ func (m *Model) helpView(w int) []string {
 		out = append(out, p.fit(p.bold("  :"+c.name)+p.muted(" "+c.args), 20)+p.text(c.about))
 	}
 	out = append(out, "", p.muted("  Weather data by Open-Meteo.com (CC BY 4.0). Air and pollen: CAMS ENSEMBLE,"),
-		p.muted("  Copernicus. Places: GeoNames, © OpenStreetMap. Warnings: the national services, by KDE's alert server."))
+		p.muted("  Copernicus. Places: GeoNames, © OpenStreetMap. Warnings: the national services, by KDE's alert server."),
+		p.muted("  Measurements: Sensor.Community (DbCL), and the World Air Quality Index with its stations."))
 	_ = w
 	return m.scrolled(out, m.h-1)
 }

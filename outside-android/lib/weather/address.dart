@@ -9,7 +9,8 @@ import 'client.dart';
 /// script, which is what a list of places accepts.
 const _maxText = 50;
 
-String _clip(Object? s) {
+/// Text of a service, short enough to be kept.
+String clip(Object? s) {
   final text = clean('${s ?? ''}').replaceAll('\n', ' ');
   return text.runes.length <= _maxText ? text : String.fromCharCodes(text.runes.take(_maxText)).trim();
 }
@@ -32,16 +33,16 @@ Found? _found(Map<String, dynamic> p) {
   final at = parseCoords('${p['lat']},${p['lon']}');
   if (at == null) return null;
   final address = p['address'] as Map<String, dynamic>? ?? const {};
-  String first(List<String> keys) => keys.map((k) => _clip(address[k])).firstWhere((s) => s.isNotEmpty, orElse: () => '');
-  var name = _clip(p['name']);
+  String first(List<String> keys) => keys.map((k) => clip(address[k])).firstWhere((s) => s.isNotEmpty, orElse: () => '');
+  var name = clip(p['name']);
   // A house: its street and number.
-  if (name.isEmpty) name = _clip('${first(['road', 'pedestrian', 'square'])} ${first(['house_number'])}');
-  if (name.isEmpty) name = _clip('${p['display_name'] ?? ''}'.split(',').first);
+  if (name.isEmpty) name = clip('${first(['road', 'pedestrian', 'square'])} ${first(['house_number'])}');
+  if (name.isEmpty) name = clip('${p['display_name'] ?? ''}'.split(',').first);
   if (name.isEmpty) return null;
   final region = {
     first(['suburb', 'city_district', 'quarter', 'neighbourhood']),
     first(['city', 'town', 'village', 'municipality', 'county', 'state']),
   }.where((s) => s.isNotEmpty && s != name);
   double round(double v) => (v * 100).round() / 100;
-  return Found(name, _clip(region.join(', ')), first(['country']), round(at.$1), round(at.$2));
+  return Found(name, clip(region.join(', ')), first(['country']), round(at.$1), round(at.$2));
 }

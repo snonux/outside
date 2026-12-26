@@ -12,15 +12,22 @@ weather service does not answer.
 | Request | Answer |
 | --- | --- |
 | `GET /healthz` | `ok`, without a password |
-| `GET /api/info` | `{"name": "outside", "version": "0.2.1", "api": 1}` |
+| `GET /api/info` | `{"name": "outside", "version": "0.3.0", "api": 1, "official": false}`; official: the server has a token for the official stations |
 | `POST /api/sync` | the merged list of places |
 | `GET /api/search?q=sofia` | places by that name; "42.7, 23.3" works too |
 | `GET /api/addresses?q=baker street, london` | streets, districts and houses, from OpenStreetMap, rounded to about a kilometre. Its [rules](https://operations.osmfoundation.org/policies/nominatim/) allow no search as one types: ask only when a person asks for it |
 | `GET /api/report?lat=42.7&lon=23.32` | everything a screen shows about a place |
+| `GET /api/stations?network=sensors&box=42.6,23.2,42.8,23.4` | the devices that measure the air on a part of the map (south, west, north, east; at most 1° by 2°), each with its value on the scale asked for. `network`: `sensors` or `official` |
+| `GET /api/station?id=sensors:11332` | one device with all it measures |
+| `GET /api/tile/12/2313/1509` | a piece of the map (zoom, column, row), a PNG. The page loads nothing from elsewhere, so the server fetches it and keeps it for a week |
 
 `report` also takes `units` (`metric`, `metric-ms`, `uk`, `us`), `index`
 (`auto`, `eu`, `us`), `sensitive=1` for the careful advice and `fresh=1`
-to ask the services again. Its fields are those of `Report` in
+to ask the services again. Where the numbers come from: `model` and
+`air` (the keys in `shared/sources.json`), `pick` (`median`, `nearest`)
+and `station`, the id of one device. `air.source` in the answer says in
+words what they are from. `stations` and `station` take `units` and
+`index` too. Its fields are those of `Report` in
 `internal/weather/report.go`; `testdata/golden.json` has examples.
 
 ## Sync

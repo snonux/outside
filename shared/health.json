@@ -1,5 +1,5 @@
 {
- "about": "The scales: air quality, pollen, UV. eu: the European Air Quality Index with the bands of its 2024 revision, 20 points a band as Open-Meteo counts them. us: the US EPA index. top: the last value of a band. advice is for everybody, sensitive for people with asthma, heart or lung disease, children and older people; both are our short wording of what the EEA and the EPA say. pollen: daily means in grains/m3, the classes of MeteoSwiss; olive has no official ones and is shown as a number.",
+ "about": "The scales: air quality, pollen, UV. breaks: what a concentration in ug/m3 is on the index, straight between the points; Open-Meteo counts the same way, here they are for what devices measure. The US ones are made for means of 8 or 24 hours. eu: the European Air Quality Index with the bands of its 2024 revision, 20 points a band as Open-Meteo counts them. us: the US EPA index. top: the last value of a band. advice is for everybody, sensitive for people with asthma, heart or lung disease, children and older people; both are our short wording of what the EEA and the EPA say. pollen: daily means in grains/m3, the classes of MeteoSwiss; olive has no official ones and is shown as a number.",
  "eu": {
   "label": "European index",
   "bands": [
@@ -10,6 +10,11 @@
    {"key": "very_poor", "label": "Very poor", "top": 100, "advice": "Take hard exercise easier if your eyes or throat are sore.", "sensitive": "Reduce physical effort outside."},
    {"key": "extreme", "label": "Extremely poor", "top": 100000, "advice": "Reduce physical effort outside.", "sensitive": "Avoid physical effort outside."}
   ],
+  "breaks": {
+   "points": [0, 20, 40, 60, 80, 100],
+   "pm2_5": [0, 5, 15, 50, 90, 140], "pm10": [0, 15, 45, 120, 195, 270], "nitrogen_dioxide": [0, 10, 25, 60, 100, 150],
+   "ozone": [0, 60, 100, 120, 160, 180], "sulphur_dioxide": [0, 20, 40, 125, 190, 275]
+  },
   "alert": 60, "alert_sensitive": 40
  },
  "us": {
@@ -22,6 +27,11 @@
    {"key": "very_poor", "label": "Very unhealthy", "top": 300, "advice": "Keep effort outside low, or move it indoors.", "sensitive": "Avoid physical effort outside."},
    {"key": "extreme", "label": "Hazardous", "top": 100000, "advice": "Avoid physical effort outside.", "sensitive": "Stay indoors if you can."}
   ],
+  "breaks": {
+   "points": [0, 50, 100, 150, 200, 300, 500],
+   "pm2_5": [0, 9, 35.4, 55.4, 125.4, 225.4, 325.4], "pm10": [0, 54, 154, 254, 354, 424, 604], "nitrogen_dioxide": [0, 99.6, 188, 676.8, 1220.1, 2348.1, 3852.1],
+   "ozone": [0, 105.8, 137.2, 166.6, 205.8, 392, 1183.8], "sulphur_dioxide": [0, 91.7, 196.5, 484.7, 796.5, 1582.5, 2630.5]
+  },
   "alert": 150, "alert_sensitive": 100
  },
  "pollutants": [

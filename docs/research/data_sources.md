@@ -208,16 +208,17 @@ None beats Open-Meteo on "no key + worldwide + everything". The real gap is **me
 | OpenWeather | Yes | Common commercial API | F-Droid marks apps using it NonFreeNet ([example](https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/org.woheller69.weather.yml)) |
 | WAQI / aqicn | Yes | Station readings worldwide | No redistribution as cached or archived data, no paid apps, mandatory credit, non-profits must email first ([terms](https://aqicn.org/api/tos)) |
 | OpenAQ v3 | Yes, limits are per user key | Open measured data | 60 requests a minute, 2,000 an hour ([limits](https://docs.openaq.org/using-the-api/rate-limits)) |
-| Sensor.Community | Not confirmed | Dense citizen PM sensors | Hobby sensors; CSV archive published daily ([wiki](https://github.com/opendata-stuttgart/meta/wiki/APIs)) |
+| Sensor.Community | Yes (tried in December 2026) | Dense citizen PM sensors: about 150 outdoor ones within 5 km of the centre of Sofia | Hobby sensors, some send 999.9; contents under DbCL 1.0; CSV archive published daily ([wiki](https://github.com/opendata-stuttgart/meta/wiki/APIs)) |
 
 ### Inferences
 - MET Norway is the best fallback if Open-Meteo is down, but a second forecast source conflicts with KISS. Leave it out of version 1.
 - Bundling one shared WAQI or OpenAQ key in an open source app would expose it and share one quota among all users. Offer neither in version 1.
+- Since 0.3.0 both WAQI (with the user's own token) and Sensor.Community (without) can be chosen; [design.md](../design.md#where-the-numbers-come-from) says how.
 - Air Matters-style "nearest station" readings are therefore not reachable keylessly worldwide. Say "modelled" in the interface.
 
 ### Gaps
 - EEA download services were not researched in depth. No finding on whether they suit a per-location live lookup.
-- Sensor.Community live API limits and licence were not verified.
+- Sensor.Community live API limits were not found.
 
 ## Rain radar tiles
 

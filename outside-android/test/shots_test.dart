@@ -69,6 +69,29 @@ void main() {
       await shoot(tester, 'small');
       await pumpApp(tester, fakeEnv(services), size: size);
       await shoot(tester, 'empty');
+      services.warning = null;
+      for (final (name, scale) in [('map', 1.0), ('map-large', 2.0)]) {
+        await pumpApp(tester, fakeEnv(services, towns: towns, settings: {'theme': 'dark', 'air_source': 'sensors', 'station:42.70,23.32': 'sensors:3'}), size: size, textScale: scale);
+        await tester.scrollUntilVisible(find.text('Air'), 300, scrollable: page);
+        await tester.ensureVisible(find.text('Air'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Air'));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(find.text('Devices on the map'), 200, scrollable: page);
+        await tester.pumpAndSettle();
+        await shoot(tester, '$name-air');
+        await tester.tap(find.text('Devices on the map'));
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pumpAndSettle();
+        await shoot(tester, name);
+      }
+      await pumpApp(tester, fakeEnv(services, towns: towns, settings: {'air_source': 'official', 'theme': 'light'}), size: size);
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sources'));
+      await tester.pumpAndSettle();
+      await shoot(tester, 'sources');
     }
     debugDisableShadows = true;
   });

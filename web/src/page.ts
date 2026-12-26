@@ -17,8 +17,9 @@ function fact(name: string, value: string, band = ""): HTMLElement {
 	return h("div", { class: "fact" }, h("dt", {}, name), h("dd", { class: band && `is-${band}` }, value));
 }
 
-export function page(r: Report): HTMLElement {
-	return h("main", {}, alerts(r), now(r), hoursCard(r), daysCard(r), airCard(r), pollenCard(r), foot(r));
+// page is all of it; devices opens the map of what measures the air.
+export function page(r: Report, devices: () => void): HTMLElement {
+	return h("main", {}, alerts(r), now(r), hoursCard(r), daysCard(r), airCard(r, devices), pollenCard(r), foot(r));
 }
 
 function alerts(r: Report): HTMLElement | null {
@@ -132,19 +133,20 @@ function bar(share: number, band: string): HTMLElement {
 	return h("span", { class: `bar is-${band}`, "aria-hidden": "true" }, h("i", { "--w": Math.max(0.03, Math.min(1, share)) }));
 }
 
-function airCard(r: Report): HTMLElement {
+function airCard(r: Report, devices: () => void): HTMLElement {
 	const a = r.air;
 	if (!a) return h("section", { class: "card" }, h("h2", {}, "Air"), h("p", { class: "muted" }, "There is no air data for this place right now."));
 	return h("details", { class: "card air" }, h("summary", {}, h("h2", {}, "Air"),
 		h("p", {}, h("b", { class: `is-${a.band} mark` }, `${a.text} ${a.index}`), a.main && h("span", { class: "muted" }, `mostly ${a.main}`)),
-		h("p", {}, a.advice), a.cleanest && h("p", { class: "muted" }, `Cleanest ${a.cleanest}`)), airMore(a));
+		h("p", {}, a.advice), a.cleanest && h("p", { class: "muted" }, `Cleanest ${a.cleanest}`)), airMore(a, devices));
 }
 
-function airMore(a: Air): HTMLElement {
+function airMore(a: Air, devices: () => void): HTMLElement {
 	const top = a.scale === "us" ? 300 : 100;
 	return h("div", { class: "more" }, ...a.pollutants.map((p) => h("div", { class: "pollutant" }, h("b", {}, p.label), bar(p.index / top, p.band),
 		h("span", {}, h("span", { class: `is-${p.band}` }, p.text), h("span", { class: "muted" }, ` ${amount(p.value)} µg/m³`)), h("small", { class: "muted" }, p.about))),
-	h("p", { class: "muted" }, `${a.scale_label}. Calculated by a model for the area, not measured in your street.`));
+	h("p", { class: "muted" }, `${a.scale_label}. ${a.source}${a.calculated === null ? "" : ` The model says ${a.calculated}.`}`),
+	h("button", { type: "button", class: "plain", onclick: devices }, icon("places"), "Devices on the map"));
 }
 
 function pollenCard(r: Report): HTMLElement | null {
@@ -157,5 +159,5 @@ function pollenCard(r: Report): HTMLElement | null {
 
 function foot(r: Report): HTMLElement {
 	return h("footer", { class: "muted" }, `Updated ${age(r.now - r.fetched)}. `, !r.alerts_ok && "Official warnings could not be asked for. ",
-		"Data: ", link("https://open-meteo.com/", "Open-Meteo.com"), " (CC BY 4.0), ", link("https://atmosphere.copernicus.eu/", "CAMS ENSEMBLE"), ", GeoNames, ", link("https://www.openstreetmap.org/copyright", "© OpenStreetMap"), ".");
+		r.model && `Forecast: ${r.model}. `, "Data: ", link("https://open-meteo.com/", "Open-Meteo.com"), " (CC BY 4.0), ", link("https://atmosphere.copernicus.eu/", "CAMS ENSEMBLE"), ", ", link("https://sensor.community/", "Sensor.Community"), ", GeoNames, ", link("https://www.openstreetmap.org/copyright", "© OpenStreetMap"), ".");
 }

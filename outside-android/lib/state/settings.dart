@@ -7,6 +7,7 @@ import 'dart:convert';
 import '../places/places.dart';
 import '../weather/client.dart';
 import '../weather/report.dart';
+import '../weather/sources.dart';
 import 'store.dart';
 
 /// The choices behind the settings with more than on and off.
@@ -38,10 +39,22 @@ class Settings {
   Settings set(String key, String value) => Settings({...values, key: value});
   void save(Store store) => store.write(file, jsonEncode(values));
 
-  Options get options => Options(units: get('units'), index: get('index'), sensitive: on('sensitive'));
+  Options get options => Options(units: get('units'), index: get('index'), sensitive: on('sensitive'), pick: get('air_pick'));
 
-  Services get services =>
-      Services(forecast: get('forecast_url'), air: get('air_url'), search: get('search_url'), address: get('address_url'), alerts: get('alerts_url'));
+  /// Where the numbers of a place are to come from. The device chosen for
+  /// it is a setting like the others, with the place in its name.
+  Sources sources(String place) => Sources(model: get('weather_model'), air: get('air_source'), station: station(place));
+  String station(String place) => get(stationKey(place));
+  static String stationKey(String place) => 'station:$place';
+
+  /// The pictures of the map.
+  static const osm = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  String get tiles => get('tiles_url').isEmpty ? osm : get('tiles_url');
+
+  Services get services => Services(
+        forecast: get('forecast_url'), air: get('air_url'), search: get('search_url'), address: get('address_url'), alerts: get('alerts_url'),
+        sensors: get('sensors_url'), official: get('official_url'), token: get('waqi_token'),
+      );
 
   bool get anyNotice => noticeKinds.any((k) => on(k.$1));
 

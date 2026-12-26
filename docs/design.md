@@ -64,6 +64,62 @@ the place is there already instead of keeping it twice.
   If that fails, every client says "official warnings could not be asked
   for". Silence would be taken for safety.
 
+## Where the numbers come from
+
+Models differ, and so do places a street apart, so one can choose. The
+choices are in `shared/sources.json`.
+
+**Weather**: seven models besides the automatic choice, all by way of Open-Meteo. Hardly any has
+everything (UV, the chance of rain, ten days), so what one lacks is
+filled from the automatic choice. A gap would look like a zero.
+
+**Air, calculated**: the European CAMS model (11 km), the global one
+(45 km), or the better of the two. They can be far apart: on a winter day
+in Sofia one said 43 and the other 18 for the same spot.
+
+**Air, measured**: the dust sensors of
+[Sensor.Community](https://sensor.community/), which need no key, and the
+official stations by way of [aqicn.org](https://aqicn.org/), for which
+everybody needs a token of their own: one inside a free program would be
+public, and all users would share its quota. OpenAQ wants a key as well.
+The live services of the European Environment Agency did not answer when
+they were tried.
+
+What is measured takes the place of what is calculated, one pollutant at
+a time and for this hour only:
+
+- A dust sensor knows nothing of ozone. An index of dust alone would call
+  a bad summer afternoon good, so the rest stays calculated.
+- Nobody can measure tomorrow, so the hours to come stay calculated too.
+  The screen says what the model has for now, and one sees how far off
+  it is.
+- Sensors stand on balconies, some are broken, some beside a chimney.
+  So the middle value of those within two kilometres counts (at least
+  three; else of the five nearest), not the nearest one and not the mean.
+  Whoever knows a good one takes it on the map, for that place.
+- The dust sensors read too high in fog. Nothing corrects that here.
+- When no device answers, the calculated value stands there and the
+  source says why. When the chosen device is silent, it says that.
+
+The index is computed from the concentrations with the breakpoints in
+`shared/health.json`, the same that Open-Meteo uses, so that measured and
+calculated values can be compared. Official stations send an index per
+pollutant; the concentration is computed back from it, so it is less
+exact than what the station itself publishes.
+
+Which device was chosen is not synced: it stays on the device where it
+was chosen, like the other settings.
+
+## The map
+
+OpenStreetMap's own pictures, asked for only when somebody opens the map,
+with the program's name, kept for a week on the server and on the phone,
+and with the credit on the map, as its
+[rules](https://operations.osmfoundation.org/policies/tiles/) ask. The
+page gets them through the server, so that a browser tells nobody but
+one's own server what it looks at. The question for the devices goes out
+with two decimals, rounded outwards.
+
 ## The air
 
 The European index by default, the US one with US units. The main

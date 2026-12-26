@@ -42,7 +42,17 @@ await wide.screenshot({ path: `${dir}/web-page.png` });
 await wide.click(".hour >> nth=3");
 await wide.click(".day >> nth=2");
 await wide.click(".air summary");
+await wide.evaluate(() => scrollTo(0, 0)); // the bar on top sticks to where one has scrolled
 await wide.screenshot({ path: `${dir}/web-open.png`, fullPage: true });
+await wide.click("text=Devices on the map");
+await wide.waitForSelector(".sign");
+await wide.waitForFunction(() => [...document.querySelectorAll(".ground img")].every((i) => i.complete && i.naturalWidth > 0));
+await wide.click('.sign[aria-label^="Sensor 102"]');
+await wide.waitForSelector("text=Use it for Sofia");
+await wide.screenshot({ path: `${dir}/web-map.png` });
+await wide.click("text=Use it for Sofia");
+await wide.click("text=Stop using it for Sofia"); // and back, for the other pictures
+await wide.keyboard.press("Escape");
 await wide.click(".alert");
 await wide.waitForSelector("text=Stay away from tall trees");
 await wide.keyboard.press("Escape");

@@ -8,6 +8,7 @@ package weather
 import (
 	"encoding/json"
 	"strconv"
+	"strings"
 
 	"git.buetow.org/outside/shared"
 )
@@ -34,6 +35,19 @@ type scale struct {
 	Bands          []Band  `json:"bands"`
 	Alert          float64 `json:"alert"`
 	AlertSensitive float64 `json:"alert_sensitive"`
+	// Breaks are the index at some concentrations of each pollutant;
+	// "points" are the values of the index.
+	Breaks map[string][]float64 `json:"breaks"`
+}
+
+// Choice is one of the sources a person can choose from.
+type Choice struct {
+	Key     string `json:"key"`
+	Label   string `json:"label"`
+	About   string `json:"about"`
+	ID      string `json:"id"`      // a weather model's name at Open-Meteo
+	Domain  string `json:"domain"`  // an air model's
+	Network string `json:"network"` // who measures; empty: calculated
 }
 
 type named struct {
@@ -51,6 +65,16 @@ type uvBand struct {
 }
 
 var (
+	// Sourced is what there is to choose from; the first is the default.
+	Sourced struct {
+		Models []Choice `json:"models"`
+		Air    []Choice `json:"air"`
+		Picks  []Choice `json:"picks"`
+	}
+	sensorTypes string // of Sensor.Community, for its address
+	waqiPoints  []float64
+	waqiParts   = map[string]named{} // by aqicn.org's name
+
 	codes  map[string]Code
 	health struct {
 		EU         scale   `json:"eu"`
@@ -72,6 +96,60 @@ func init() {
 	mustParse(shared.Codes, &c)
 	codes = c.Codes
 	mustParse(shared.Health, &health)
+	mustParse(shared.Sources, &Sourced)
+	var s struct {
+		Types []string                   `json:"sensor_types"`
+		WAQI  map[string]json.RawMessage `json:"waqi"`
+	}
+	mustParse(shared.Sources, &s)
+	sensorTypes = strings.Join(s.Types, ",")
+	for name, part := range s.WAQI {
+		if name == "points" {
+			mustParse(part, &waqiPoints)
+			continue
+		}
+		var n named
+		mustParse(part, &n)
+		waqiParts[name] = n
+	}
+}
+
+// Keys are the names of the choices, for settings.
+func Keys(list []Choice) []string {
+	keys := []string{}
+	for _, c := range list {
+		keys = append(keys, c.Key)
+	}
+	return keys
+}
+
+// choice is the one with a key; an unknown key is the default.
+func choice(list []Choice, key string) Choice {
+	for _, c := range list {
+		if c.Key == key {
+			return c
+		}
+	}
+	return list[0]
+}
+
+// between reads a table of points: from says where v lies, to what it is
+// there. Beyond the last point it goes on as steeply as before.
+func between(from, to []float64, v float64) float64 {
+	i := 0
+	for i < len(from)-2 && v > from[i+1] {
+		i++
+	}
+	return to[i] + (to[i+1]-to[i])*(v-from[i])/(from[i+1]-from[i])
+}
+
+// index is a concentration on the scale.
+func (s scale) index(pollutant string, v float64) (float64, bool) {
+	from := s.Breaks[pollutant]
+	if len(from) == 0 || v < 0 {
+		return 0, false
+	}
+	return between(from, s.Breaks["points"], v), true
 }
 
 // mustParse reads an embedded file; a broken one is a broken build.
