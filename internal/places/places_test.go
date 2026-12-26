@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -172,5 +173,23 @@ func TestFile(t *testing.T) {
 	}
 	if fi, _ := os.Stat(path); fi.Mode().Perm() != 0o600 {
 		t.Error(fi.Mode())
+	}
+}
+
+func TestRename(t *testing.T) {
+	l := abc()
+	id := l.Shown()[1].ID
+	if !l.Rename(id, "  My\nhome\x1b ", t0) || names(l) != "AMy homeCD" {
+		t.Errorf("%q", names(l))
+	}
+	p, ok := l.At(id)
+	if !ok || !p.Valid() || p.Updated <= t0.UnixMilli() {
+		t.Errorf("the others would not hear of it: %+v", p)
+	}
+	if l.Rename(id, " \n ", t0) || l.Rename("9.00,9.00", "X", t0) {
+		t.Error("renamed to nothing, or what is not there")
+	}
+	if p := New(CleanName(strings.Repeat("𓀀", 300)), "", "", 1, 2); !p.Valid() {
+		t.Error("a long name would stop the sync")
 	}
 }

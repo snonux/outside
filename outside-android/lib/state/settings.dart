@@ -41,7 +41,7 @@ class Settings {
   Options get options => Options(units: get('units'), index: get('index'), sensitive: on('sensitive'));
 
   Services get services =>
-      Services(forecast: get('forecast_url'), air: get('air_url'), search: get('search_url'), alerts: get('alerts_url'));
+      Services(forecast: get('forecast_url'), air: get('air_url'), search: get('search_url'), address: get('address_url'), alerts: get('alerts_url'));
 
   bool get anyNotice => noticeKinds.any((k) => on(k.$1));
 

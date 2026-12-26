@@ -33,13 +33,26 @@ clocks of the devices decide what is "later"; a change made here is
 always counted as later than what is known here, whatever the clock says.
 
 "Where I am" is not a place in this sense. It stays on the phone and is
-never sent to the server.
+never sent to the server, unless somebody keeps the spot under a name:
+then it is a place like the others.
+
+A name can be changed ("Home"); the place stays the same one. Two
+addresses within the same hundredth of a degree are one place. The
+forecast knows no difference between them either, so the clients say that
+the place is there already instead of keeping it twice.
 
 ## Services
 
 - **Open-Meteo**: forecast, air, pollen, search. No key, the whole world,
   15-minute rain where there is a model for it. It can be self-hosted,
   so every address is a setting.
+- **OpenStreetMap** (its Nominatim): streets, districts and houses, which
+  Open-Meteo's search does not know. Its
+  [rules](https://operations.osmfoundation.org/policies/nominatim/) are
+  one request a second for all users of a program together, and no search
+  as one types; and what is typed may be somebody's home. So it is asked
+  only with a button of its own, and what it answers is rounded to about
+  a kilometre before anything keeps it.
 - **Times** are asked for as seconds, in the zone of the place. The
   service gives local midnights with today's offset, which is an hour off
   after the clocks change; days are therefore told by the middle of the

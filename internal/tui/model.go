@@ -67,6 +67,7 @@ type Model struct {
 	caret   int
 	found   []weather.Found
 	asked   string // the query found belongs to
+	streets bool   // found are addresses, from OpenStreetMap
 	pick    int
 	was     string // the theme before the choice
 
@@ -83,9 +84,10 @@ type (
 		err error
 	}
 	foundMsg struct {
-		query string
-		found []weather.Found
-		err   error
+		query   string
+		found   []weather.Found
+		streets bool
+		err     error
 	}
 	searchMsg struct{ query string } // typing has paused
 	syncedMsg struct {
@@ -271,8 +273,12 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case searchMsg:
 		return m, m.searchNow(msg.query)
 	case foundMsg:
-		if msg.query == m.query() {
-			m.found, m.asked, m.pick = msg.found, msg.query, 0
+		// Towns that arrive after the addresses for the same words (ctrl-o
+		// just after typing) do not take their place.
+		late := !msg.streets && m.streets && m.asked == msg.query
+		if msg.query == m.query() && !late {
+			m.found, m.asked, m.streets, m.pick = msg.found, msg.query, msg.streets, 0
+			m.message = ""
 			if msg.err != nil {
 				m.fail(msg.err.Error())
 			}

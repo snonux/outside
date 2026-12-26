@@ -17,7 +17,7 @@ func TestFetch(t *testing.T) {
 	now := at("2026-05-14T08:20:00Z")
 	srv := httptest.NewServer(fake.Handler(func() time.Time { return now }))
 	defer srv.Close()
-	c := NewClient(Services{srv.URL + "/", srv.URL, srv.URL, srv.URL})
+	c := NewClient(Services{srv.URL + "/", srv.URL, srv.URL, srv.URL, srv.URL})
 	raw, err := c.Fetch(context.Background(), 42.7, 23.32, now)
 	if err != nil || len(raw.Air) == 0 || !raw.AlertsOK || len(raw.Alerts) != 1 {
 		t.Fatalf("%v %+v", err, raw)
@@ -39,7 +39,7 @@ func TestFetchParts(t *testing.T) {
 		w.WriteHeader(500)
 	}))
 	defer srv.Close()
-	raw, err := NewClient(Services{srv.URL, srv.URL, srv.URL, srv.URL}).Fetch(context.Background(), 42.7, 23.32, now)
+	raw, err := NewClient(Services{srv.URL, srv.URL, srv.URL, srv.URL, srv.URL}).Fetch(context.Background(), 42.7, 23.32, now)
 	if err != nil || len(raw.Air) != 0 || raw.AlertsOK {
 		t.Errorf("%v %+v", err, raw)
 	}
@@ -52,7 +52,7 @@ func TestRefusals(t *testing.T) {
 		_, _ = w.Write([]byte(body))
 	}))
 	defer srv.Close()
-	c := NewClient(Services{srv.URL, srv.URL, srv.URL, srv.URL})
+	c := NewClient(Services{srv.URL, srv.URL, srv.URL, srv.URL, srv.URL})
 	for _, row := range []struct {
 		status     int
 		body, want string
@@ -67,7 +67,7 @@ func TestRefusals(t *testing.T) {
 func TestSearch(t *testing.T) {
 	srv := httptest.NewServer(fake.Handler(time.Now))
 	defer srv.Close()
-	c := NewClient(Services{srv.URL, srv.URL, srv.URL, srv.URL})
+	c := NewClient(Services{srv.URL, srv.URL, srv.URL, srv.URL, srv.URL})
 	found, err := c.Search(context.Background(), " lon ")
 	if err != nil || len(found) != 1 || found[0].Country != "United Kingdom" {
 		t.Errorf("%v %+v", err, found)

@@ -2,7 +2,7 @@
 // then the hours, the days and the air; what is behind each opens with a
 // tap on it.
 import type { Air, Day, Hour, Report } from "./api.js";
-import { h, icon, picture, sheet } from "./dom.js";
+import { h, icon, picture, sheet, link } from "./dom.js";
 import { age, alertTime, clock, dateOf, hourOf, weekday } from "./time.js";
 
 const deg = (v: number) => `${Math.round(v) + 0}°`;
@@ -156,7 +156,6 @@ function pollenCard(r: Report): HTMLElement | null {
 }
 
 function foot(r: Report): HTMLElement {
-	const link = (href: string, text: string) => h("a", { href, rel: "noreferrer", target: "_blank" }, text);
 	return h("footer", { class: "muted" }, `Updated ${age(r.now - r.fetched)}. `, !r.alerts_ok && "Official warnings could not be asked for. ",
-		"Data: ", link("https://open-meteo.com/", "Open-Meteo.com"), " (CC BY 4.0), ", link("https://atmosphere.copernicus.eu/", "CAMS ENSEMBLE"), ", GeoNames.");
+		"Data: ", link("https://open-meteo.com/", "Open-Meteo.com"), " (CC BY 4.0), ", link("https://atmosphere.copernicus.eu/", "CAMS ENSEMBLE"), ", GeoNames, ", link("https://www.openstreetmap.org/copyright", "© OpenStreetMap"), ".");
 }

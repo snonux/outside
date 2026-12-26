@@ -63,9 +63,9 @@ func (m *Model) footer(w int) string {
 	keys := " h l hour   j k day   tab place   enter more   a air   / find   ? help"
 	switch m.mode {
 	case modePlaces:
-		keys = " j k move   enter show   / add   dd remove   u undo   J K reorder   esc back"
+		keys = " j k move   enter show   / add   dd remove   R rename   u undo   J K sort   esc"
 	case modeSearch:
-		keys = " type a name, or 42.70, 23.32   enter take   esc back"
+		keys = " type a name, or 42.70, 23.32   enter take   ^o addresses   esc back"
 	case modeTheme:
 		keys = " j k try   enter keep   esc back"
 	case modeHelp:
@@ -643,6 +643,12 @@ func (m *Model) searchView(w int) []string {
 	if len(m.found) == 0 && m.asked != "" && m.asked == m.query() {
 		out = append(out, p.muted("    Nothing by that name."))
 	}
+	switch {
+	case m.streets && m.asked == m.query():
+		out = append(out, "", p.muted("    Addresses: © OpenStreetMap contributors"))
+	case len([]rune(m.query())) >= 3:
+		out = append(out, "", p.muted("    A street or a district? ctrl-o asks OpenStreetMap for it."))
+	}
 	if len(m.places) == 0 && len(m.input) == 0 {
 		out = append(out, p.muted("    Welcome. Type the name of where you are."))
 	}
@@ -687,8 +693,8 @@ var helpText = [][2]string{
 	{"tab gt L", "the next place; 3gt the third"},
 	{"S-tab gT H", "the one before"},
 	{"p", "all places, side by side"},
-	{"/", "find and add one"},
-	{"dd u J K", "in the list: remove, undo, move down, up"},
+	{"/", "find and add one; ctrl-o finds streets and districts"},
+	{"dd u J K R", "in the list: remove, undo, move down, up, rename"},
 	{"", "See more"},
 	{"enter", "all about the hour and its day"},
 	{"a", "air and pollen"},
@@ -721,7 +727,7 @@ func (m *Model) helpView(w int) []string {
 		out = append(out, p.fit(p.bold("  :"+c.name)+p.muted(" "+c.args), 20)+p.text(c.about))
 	}
 	out = append(out, "", p.muted("  Weather data by Open-Meteo.com (CC BY 4.0). Air and pollen: CAMS ENSEMBLE,"),
-		p.muted("  Copernicus. Places: GeoNames. Warnings: the national services, by KDE's alert server."))
+		p.muted("  Copernicus. Places: GeoNames, © OpenStreetMap. Warnings: the national services, by KDE's alert server."))
 	_ = w
 	return m.scrolled(out, m.h-1)
 }

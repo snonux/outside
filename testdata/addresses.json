@@ -1,0 +1,24 @@
+{
+ "about": "Answers of OpenStreetMap's Nominatim, shortened, and the places the clients make of them. Go and Dart are both tested against this.",
+ "answer": [
+  {"name": "Lozenets", "lat": "42.6734543", "lon": "23.3256852", "display_name": "Lozenets, Sofia, Lozenets District, Sofia Municipality, Sofia-City, Bulgaria", "addresstype": "suburb",
+   "address": {"suburb": "Lozenets", "city": "Sofia", "county": "Lozenets District", "state": "Sofia-City", "country": "Bulgaria"}},
+  {"name": "Unter den Linden", "lat": "52.5170365", "lon": "13.3888599", "display_name": "Unter den Linden, Mitte, Berlin, 10117, Germany", "addresstype": "road",
+   "address": {"road": "Unter den Linden", "suburb": "Mitte", "city": "Berlin", "state": "Berlin", "country": "Germany"}},
+  {"name": "Unter den Linden", "lat": "52.5171000", "lon": "13.3891000", "display_name": "Unter den Linden, Mitte, Berlin, 10117, Germany", "addresstype": "road",
+   "address": {"road": "Unter den Linden", "suburb": "Mitte", "city": "Berlin", "state": "Berlin", "country": "Germany"}},
+  {"name": "", "lat": "51.5237715", "lon": "-0.1585385", "display_name": "221B, Baker Street, Marylebone, London, NW1 6XE, United Kingdom", "addresstype": "place",
+   "address": {"house_number": "221B", "road": "Baker Street", "suburb": "Marylebone", "city": "London", "country": "United Kingdom"}},
+  {"name": "", "lat": "-0.001", "lon": "10.004", "display_name": "Somewhere, Gabon", "addresstype": "place", "address": {"country": "Gabon"}},
+  {"name": "A\u001b[31m red\nname that goes on and on and on, much longer than any list would like to keep", "lat": "1", "lon": "2", "display_name": "x", "address": {}},
+  {"name": "Not on this planet", "lat": "95", "lon": "2", "display_name": "x", "address": {}},
+  {"name": "No position", "lat": "", "lon": "", "display_name": "x", "address": {}}
+ ],
+ "want": [
+  {"name": "Lozenets", "region": "Sofia", "country": "Bulgaria", "lat": 42.67, "lon": 23.33},
+  {"name": "Unter den Linden", "region": "Mitte, Berlin", "country": "Germany", "lat": 52.52, "lon": 13.39},
+  {"name": "Baker Street 221B", "region": "Marylebone, London", "country": "United Kingdom", "lat": 51.52, "lon": -0.16},
+  {"name": "Somewhere", "region": "", "country": "Gabon", "lat": 0, "lon": 10},
+  {"name": "A[31m red name that goes on and on and on, much lo", "region": "", "country": "", "lat": 1, "lon": 2}
+ ]
+}

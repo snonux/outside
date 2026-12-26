@@ -360,7 +360,7 @@ class _FootState extends State<_Foot> {
           TextSpan(text: 'Open-Meteo.com', style: link, recognizer: meteo),
           const TextSpan(text: ' (CC BY 4.0), '),
           TextSpan(text: 'CAMS ENSEMBLE', style: link, recognizer: cams),
-          const TextSpan(text: ', GeoNames.'),
+          const TextSpan(text: ', GeoNames, © OpenStreetMap.'),
         ]),
         textAlign: TextAlign.center,
         style: TextStyle(color: p.muted, fontSize: 13, height: 1.5),

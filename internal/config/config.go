@@ -36,7 +36,7 @@ var Choices = map[string][]string{
 	"theme":     themes.Names(),
 }
 
-var free = []string{"server", "password", "password_cmd", "forecast_url", "air_url", "search_url", "alerts_url"}
+var free = []string{"server", "password", "password_cmd", "forecast_url", "air_url", "search_url", "address_url", "alerts_url"}
 
 // Dir is where the file lives.
 func Dir() string { return filepath.Join(xdg("XDG_CONFIG_HOME", ".config"), "outside") }
@@ -176,7 +176,7 @@ func (c *Config) Options() weather.Options {
 
 // Services are the addresses of the weather services.
 func (c *Config) Services() weather.Services {
-	return weather.Services{Forecast: c.Get("forecast_url"), Air: c.Get("air_url"), Search: c.Get("search_url"), Alerts: c.Get("alerts_url")}
+	return weather.Services{Forecast: c.Get("forecast_url"), Air: c.Get("air_url"), Search: c.Get("search_url"), Address: c.Get("address_url"), Alerts: c.Get("alerts_url")}
 }
 
 // Password is the server's: from $OUTSIDE_PASSWORD, the file, or the

@@ -315,6 +315,8 @@ func (m *Model) placesKey(key string) tea.Cmd {
 		return m.removePlace()
 	case "u":
 		return m.undo()
+	case "R":
+		return m.openRename()
 	case "/", "a", "i":
 		m.openSearch()
 	case "enter", "l", "o":
@@ -338,6 +340,30 @@ func (m *Model) movePlace(to int) tea.Cmd {
 	}
 	cmd := m.edit(func(l *places.List, now time.Time) { l.Move(from, to, now) })
 	m.list = to
+	return cmd
+}
+
+// openRename puts the name of the place under the cursor on the command
+// line, to be changed there.
+func (m *Model) openRename() tea.Cmd {
+	if m.list >= len(m.places) {
+		return nil
+	}
+	cmd := m.show(m.list) // the command is about the place shown
+	m.mode, m.input = modeCommand, []rune("name "+m.places[m.list].Name)
+	m.caret = len(m.input)
+	return cmd
+}
+
+// rename gives the place shown a name of one's own.
+func (m *Model) rename(name string) tea.Cmd {
+	p, ok := m.place()
+	if !ok || places.CleanName(name) == "" {
+		m.fail("Which name? For example :name Home")
+		return nil
+	}
+	cmd := m.edit(func(l *places.List, now time.Time) { l.Rename(p.ID, name, now) })
+	m.say(p.Name + " is now " + places.CleanName(name))
 	return cmd
 }
 
@@ -417,7 +443,7 @@ func (m *Model) typeKey(msg tea.KeyMsg) bool {
 }
 
 func (m *Model) openSearch() {
-	m.mode, m.input, m.caret, m.found, m.asked, m.pick = modeSearch, nil, 0, nil, "", 0
+	m.mode, m.input, m.caret, m.found, m.asked, m.streets, m.pick = modeSearch, nil, 0, nil, "", false, 0
 }
 
 func (m *Model) searchKey(msg tea.KeyMsg) tea.Cmd {
@@ -434,6 +460,8 @@ func (m *Model) searchKey(msg tea.KeyMsg) tea.Cmd {
 			return m.searchNow(m.query()) // do not take a result of an older query
 		}
 		return m.choose()
+	case "ctrl+o":
+		return m.searchStreets()
 	case "down", "ctrl+n", "ctrl+j", "tab":
 		m.pick = min(m.pick+1, max(0, len(m.found)-1))
 		return nil
@@ -462,7 +490,24 @@ func (m *Model) searchNow(query string) tea.Cmd {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cancel()
 		found, err := m.app.Search(ctx, query)
-		return foundMsg{query, found, err}
+		return foundMsg{query, found, false, err}
+	}
+}
+
+// searchStreets looks for the query as an address. Only on its own key:
+// see weather.Client.Addresses.
+func (m *Model) searchStreets() tea.Cmd {
+	query := m.query()
+	if len([]rune(query)) < 3 {
+		m.say("Type a street, a district or an address first")
+		return nil
+	}
+	m.say("Asking OpenStreetMap…")
+	return func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		found, err := m.app.Addresses(ctx, query)
+		return foundMsg{query, found, true, err}
 	}
 }
 
@@ -476,7 +521,12 @@ func (m *Model) choose() tea.Cmd {
 
 func (m *Model) addPlace(p places.Place) tea.Cmd {
 	full := false
-	cmd := m.edit(func(l *places.List, now time.Time) { full = !l.Add(p, now) })
+	cmd := m.edit(func(l *places.List, now time.Time) {
+		if there, ok := l.At(p.ID); ok && there.Name != p.Name {
+			m.say(places.Same(p, there))
+		}
+		full = !l.Add(p, now)
+	})
 	if full {
 		m.fail(fmt.Sprintf("%d places are enough", places.Max))
 	}
@@ -556,6 +606,7 @@ var commands = []struct {
 }{
 	{"add", "NAME", "add a place", nil},
 	{"rm", "[NAME]", "remove this place, or that one", nil},
+	{"name", "NAME", "call this place as you like", nil},
 	{"theme", "[NAME]", "the colours", config.Choices["theme"]},
 	{"units", "", "metric, metric-ms, uk or us", config.Choices["units"]},
 	{"air", "", "the air index: auto, eu or us", config.Choices["air_index"]},
@@ -648,6 +699,8 @@ func (m *Model) command(line string) tea.Cmd {
 		return m.searchNow(arg)
 	case "rm":
 		return m.rm(arg)
+	case "name", "rename":
+		return m.rename(arg)
 	case "theme", "colo", "colorscheme":
 		if arg == "" {
 			m.openThemes()

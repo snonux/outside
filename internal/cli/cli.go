@@ -31,6 +31,11 @@ const usage = `outside: the weather and the air
   outside show [PLACE]       today and the days ahead (--json: all of it)
   outside places             list the saved places
   outside places add NAME    add the first that is found ("42.70, 23.32" works too)
+  outside places add --address ADDRESS
+                             add a street, a district or a house; it is looked
+                             for with OpenStreetMap, and kept to a kilometre
+  outside places name NAME NEW NAME
+                             call one as you like ("Home")
   outside places rm NAME     remove one
   outside login URL          keep the places in step with an Outside server
   outside logout             forget the server
@@ -137,7 +142,12 @@ func placeFor(ctx context.Context, a *app.App, name string) (places.Place, error
 }
 
 func search(ctx context.Context, a *app.App, name string) (places.Place, error) {
-	found, err := a.Search(ctx, name)
+	return first(ctx, a.Search, name)
+}
+
+// first is the best answer of a search, for places or for addresses.
+func first(ctx context.Context, search func(context.Context, string) ([]weather.Found, error), name string) (places.Place, error) {
+	found, err := search(ctx, name)
 	if err != nil {
 		return places.Place{}, err
 	}
@@ -204,41 +214,79 @@ func placesCommand(ctx context.Context, a *app.App, args []string, out io.Writer
 		}
 		return nil
 	}
-	name := strings.Join(args[1:], " ")
-	if name == "" {
+	verb, args := args[0], args[1:]
+	if len(args) == 0 {
 		return errors.New("which place?")
 	}
-	var p places.Place
+	var said string
 	var err error
-	done := "added"
-	switch args[0] {
+	switch verb {
 	case "add":
-		if p, err = search(ctx, a, name); err != nil {
-			return err
-		}
-		full := false
-		err = a.Edit(func(l *places.List, now time.Time) { full = !l.Add(p, now) })
-		if full {
-			return fmt.Errorf("%d places are enough", places.Max)
-		}
+		said, err = addPlace(ctx, a, args)
+	case "name", "rename":
+		said, err = renamePlace(a, args)
 	case "rm":
-		var ok bool
-		if p, ok = a.Find(name); !ok {
-			return fmt.Errorf("no saved place is called %q", name)
-		}
-		done = "removed"
-		err = a.Edit(func(l *places.List, now time.Time) { l.Remove(p.ID, now) })
+		said, err = removePlace(a, strings.Join(args, " "))
 	default:
-		return fmt.Errorf("places can add and rm, not %q", args[0])
+		return fmt.Errorf("places can add, name and rm, not %q", verb)
 	}
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(out, "%s: %s\n", done, p.Label())
+	fmt.Fprintln(out, said)
 	if err := a.Sync(ctx); err != nil {
 		fmt.Fprintf(out, "Not synced yet: %v\n", err)
 	}
 	return nil
+}
+
+// The three edits of the list say what they did.
+
+func addPlace(ctx context.Context, a *app.App, args []string) (string, error) {
+	find := a.Search
+	if args[0] == "--address" {
+		find, args = a.Addresses, args[1:]
+	}
+	p, err := first(ctx, find, strings.Join(args, " "))
+	if err != nil {
+		return "", err
+	}
+	said, full := "added: "+p.Label(), false
+	err = a.Edit(func(l *places.List, now time.Time) {
+		if there, ok := l.At(p.ID); ok {
+			said = "already there: " + there.Label()
+			if there.Name != p.Name {
+				said = places.Same(p, there)
+			}
+		}
+		full = !l.Add(p, now)
+	})
+	if full {
+		return "", fmt.Errorf("%d places are enough", places.Max)
+	}
+	return said, err
+}
+
+func renamePlace(a *app.App, args []string) (string, error) {
+	p, ok := a.Find(args[0])
+	if !ok {
+		return "", fmt.Errorf("no saved place is called %q", args[0])
+	}
+	name := places.CleanName(strings.Join(args[1:], " "))
+	if name == "" {
+		return "", errors.New("which name? For example: outside places name Sofia Home")
+	}
+	err := a.Edit(func(l *places.List, now time.Time) { l.Rename(p.ID, name, now) })
+	return p.Name + " is now " + name, err
+}
+
+func removePlace(a *app.App, name string) (string, error) {
+	p, ok := a.Find(name)
+	if !ok {
+		return "", fmt.Errorf("no saved place is called %q", name)
+	}
+	err := a.Edit(func(l *places.List, now time.Time) { l.Remove(p.ID, now) })
+	return "removed: " + p.Label(), err
 }
 
 // login checks address and password against the server before it keeps

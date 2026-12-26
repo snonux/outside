@@ -22,8 +22,8 @@ go install ./cmd/outside    # or: mage install
 | `a` | air and pollen |
 | `W` | official warnings |
 | `esc` | back |
-| `p` | all places side by side; there `dd` removes, `u` undoes, `J` `K` move |
-| `/` | find and add a place |
+| `p` | all places side by side; there `dd` removes, `u` undoes, `J` `K` move, `R` renames |
+| `/` | find and add a place; `ctrl-o` there finds streets and districts, with OpenStreetMap |
 | `r` | ask again |
 | `y` | copy the weather in a line |
 | `T` | themes, shown as you move through them |
@@ -42,6 +42,8 @@ work too.
 outside line               # Sofia 18°C Overcast · Light rain from 14:00 to 16:00, 71% · air fair (27)
 outside show London        # today and the days ahead; --json for all of it
 outside places             # the list; add NAME, rm NAME
+outside places add --address "Baker Street, London"   # a street or district
+outside places name London Home                       # a name of your own
 outside sync
 ```
 
@@ -66,7 +68,7 @@ sensitive = "no"          # yes: careful advice
 theme = "dark"
 server = "https://outside.example.org"
 password_cmd = "pass outside"   # or password = "..."; written by `outside login`
-# forecast_url, air_url, search_url, alerts_url: other weather services
+# forecast_url, air_url, search_url, address_url, alerts_url: other services
 ```
 
 The places and the last forecasts are in `~/.local/state/outside`.

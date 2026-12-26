@@ -41,7 +41,7 @@ func start(t *testing.T) *world {
 		services.ServeHTTP(rw, r)
 	}))
 	t.Cleanup(up.Close)
-	s, err := New(Config{Password: password, Data: t.TempDir(), Now: clock, Services: weather.Services{Forecast: up.URL, Air: up.URL, Search: up.URL, Alerts: up.URL}})
+	s, err := New(Config{Password: password, Data: t.TempDir(), Now: clock, Services: weather.Services{Forecast: up.URL, Air: up.URL, Search: up.URL, Address: up.URL, Alerts: up.URL}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,7 +65,7 @@ func (w *world) get(path, pass string) (int, string) {
 
 func TestPasswordIsNeeded(t *testing.T) {
 	w := start(t)
-	for _, path := range []string{"/api/info", "/api/report?lat=1&lon=1", "/api/search?q=Sofia"} {
+	for _, path := range []string{"/api/info", "/api/report?lat=1&lon=1", "/api/search?q=Sofia", "/api/addresses?q=Lozenets"} {
 		if code, _ := w.get(path, ""); code != 401 {
 			t.Errorf("%s: %d", path, code)
 		}
@@ -149,5 +149,16 @@ func TestSync(t *testing.T) {
 	c.Password = password
 	if _, err := c.Sync(context.Background(), []places.Place{{ID: "x"}}); err == nil {
 		t.Error("an unusable place was taken")
+	}
+}
+
+func TestAddresses(t *testing.T) {
+	w := start(t)
+	code, body := w.get("/api/addresses?q=vitosha", password)
+	if code != 200 || !strings.Contains(body, `"Vitosha Boulevard 15"`) || !strings.Contains(body, `"lat":42.7,`) {
+		t.Errorf("%d %s", code, body)
+	}
+	if code, _ := w.get("/api/addresses?q="+strings.Repeat("x", 201), password); code != 400 {
+		t.Errorf("too long: %d", code)
 	}
 }

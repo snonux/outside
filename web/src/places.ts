@@ -29,6 +29,16 @@ export function added(all: Place[], f: Found, now: number): Place {
 	return stamp(all, { id, name: f.name, region: f.region, country: f.country, lat: f.lat, lon: f.lon, pos: (list.at(-1)?.pos ?? 0) + 1, updated: 0 }, now);
 }
 
+// As in internal/places: 200 bytes at most, in any script.
+export const MAX_NAME = 50;
+
+// renamed gives a place a name of one's own; null when nothing is left
+// of the name, or it is the one it has.
+export function renamed(all: Place[], p: Place, name: string, now: number): Place | null {
+	name = [...name.replace(/\p{Cc}/gu, " ").trim()].slice(0, MAX_NAME).join("").trim();
+	return name === "" || name === p.name ? null : stamp(all, { ...p, name }, now);
+}
+
 export function removed(all: Place[], p: Place, now: number): Place {
 	return stamp(all, { ...p, deleted: true }, now);
 }

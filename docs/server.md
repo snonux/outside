@@ -8,8 +8,8 @@ The apps work without it.
 Build the image and push it to a registry your cluster reads:
 
 ```sh
-podman build -f image/Dockerfile -t registry.example.org/outside:0.1.0 .
-podman push registry.example.org/outside:0.1.0
+podman build -f image/Dockerfile -t registry.example.org/outside:0.2.0 .
+podman push registry.example.org/outside:0.2.0
 ```
 
 The password (12 characters or more) goes into a Secret that the chart
@@ -26,7 +26,7 @@ helm upgrade --install outside deploy/helm/outside -n outside -f my-values.yaml
 ```yaml
 image:
   repository: registry.example.org/outside
-  tag: 0.1.0
+  tag: 0.2.0
 secret:
   existingSecret: outside
 trustProxy: true
@@ -71,7 +71,7 @@ podman run -d -p 127.0.0.1:8080:8080 -v outside:/data -e OUTSIDE_PASSWORD=... ou
 | `OUTSIDE_DATA` | where the list of places is, `/data` |
 | `OUTSIDE_LISTEN` | `:8080` |
 | `OUTSIDE_TRUST_PROXY` | `true`: take a client's address from `X-Real-Ip` |
-| `OUTSIDE_FORECAST_URL`, `_AIR_URL`, `_SEARCH_URL`, `_ALERTS_URL` | other weather services, such as an Open-Meteo of your own |
+| `OUTSIDE_FORECAST_URL`, `_AIR_URL`, `_SEARCH_URL`, `_ADDRESS_URL`, `_ALERTS_URL` | other services, such as an Open-Meteo or (for addresses) a Nominatim of your own |
 
 There is one file to back up, `/data/places.json`, and each app has a
 copy of it.

@@ -40,7 +40,7 @@ func start(t *testing.T, names ...string) *driver {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, k := range []string{"forecast_url", "air_url", "search_url", "alerts_url"} {
+	for _, k := range []string{"forecast_url", "air_url", "search_url", "address_url", "alerts_url"} {
 		if err := c.Set(k, srv.URL); err != nil {
 			t.Fatal(err)
 		}
@@ -82,7 +82,7 @@ func (d *driver) run(cmd tea.Cmd) {
 	}
 }
 
-var special = map[string]tea.KeyType{"enter": tea.KeyEnter, "esc": tea.KeyEsc, "tab": tea.KeyTab, "backspace": tea.KeyBackspace, "down": tea.KeyDown, "shift+tab": tea.KeyShiftTab}
+var special = map[string]tea.KeyType{"enter": tea.KeyEnter, "esc": tea.KeyEsc, "tab": tea.KeyTab, "backspace": tea.KeyBackspace, "down": tea.KeyDown, "shift+tab": tea.KeyShiftTab, "ctrl+o": tea.KeyCtrlO, "ctrl+u": tea.KeyCtrlU}
 
 func (d *driver) press(keys ...string) *driver {
 	for _, k := range keys {
@@ -281,4 +281,34 @@ func TestShots(t *testing.T) {
 		d.m.setTheme(th.Name)
 		shot("theme-" + th.Name)
 	}
+}
+
+func TestAddresses(t *testing.T) {
+	d := start(t, "Sofia")
+	d.press("/", "lozen")
+	d.sees("Nothing by that name", "ctrl-o asks OpenStreetMap")
+	d.press("ctrl+o")
+	d.sees("Lozenets", "© OpenStreetMap")
+	d.m.Update(foundMsg{query: "lozen"}) // the towns, late
+	d.sees("Lozenets")
+	d.press("enter")
+	if p, _ := d.m.place(); p.ID != "42.67,23.33" || p.Lat != 42.67 {
+		t.Errorf("more of an address is kept than a kilometre: %+v", p)
+	}
+	d.press("/", "vitosha", "ctrl+o", "enter") // as good as in the town
+	d.sees("Vitosha Boulevard 15 is within about a kilometre of Sofia")
+	if n := len(d.app.Places()); n != 2 {
+		t.Errorf("%d places", n)
+	}
+}
+
+func TestRename(t *testing.T) {
+	d := start(t, "Sofia", "London")
+	d.press("p", "gg", "j", "R", "ctrl+u", "name  Home", "enter")
+	d.sees("London is now Home")
+	if got := d.app.Places(); got[1].Name != "Home" || got[1].ID != "51.51,-0.13" || got[0].Name != "Sofia" {
+		t.Errorf("%+v", got)
+	}
+	d.press(":name", "enter")
+	d.sees("Which name?")
 }

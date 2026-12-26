@@ -1,1 +1,6 @@
+0.2.0
+* More precise than a town: "Search streets and districts" finds addresses with OpenStreetMap. It is asked only when you tap it.
+* Call a place as you like, for example "Home": the pencil in the list.
+* Keep the spot where you are as a place.
+
 See https://github.com/snonux/outside/blob/main/CHANGELOG.md

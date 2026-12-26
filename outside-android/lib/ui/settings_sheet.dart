@@ -229,6 +229,7 @@ class _ServiceForm extends ConsumerWidget {
         ('forecast_url', 'Forecast', d.forecast),
         ('air_url', 'Air', d.air),
         ('search_url', 'Search', d.search),
+        ('address_url', 'Addresses', d.address),
         ('alerts_url', 'Warnings', d.alerts),
       ])
         Padding(

@@ -118,6 +118,46 @@ void main() {
     expect(readPlaces(app.env.store).all.map((p) => p.name), isNot(contains('Here')), reason: 'where the phone is stays on it');
   });
 
+  testWidgets('places: an address, only when asked for, and own names', (tester) async {
+    final app = await pumpApp(tester, fakeEnv(services, towns: ['sofia']));
+    bool asked() => services.asked.any((u) => u.path == '/search');
+    await tester.tap(find.byTooltip('Places'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'lozenets');
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    expect(asked(), isFalse, reason: 'typing alone sends no address anywhere');
+    await tester.tap(find.text('Search streets and districts'));
+    await tester.pumpAndSettle();
+    expect(asked(), isTrue);
+    expect(find.textContaining('© OpenStreetMap contributors'), findsWidgets);
+    await tester.tap(find.text('Lozenets'));
+    await tester.pumpAndSettle();
+    expect(app.container.read(placesProvider).last.id, '42.67,23.33');
+    await tester.tap(find.byTooltip('Places'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Rename Lozenets'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Home');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(readPlaces(app.env.store).shown.map((p) => p.name), ['Sofia', 'Home']);
+  });
+
+  testWidgets('where I am can be kept under a name', (tester) async {
+    final app = await pumpApp(tester, fakeEnv(services, towns: ['sofia'], settings: {'here': '38.72,-9.14'}));
+    await tester.tap(find.byTooltip('Places'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Keep this spot'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Office');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(app.container.read(placesProvider).map((p) => p.name), ['Here', 'Sofia', 'Office']);
+    await tester.tap(find.byTooltip('Keep this spot'));
+    await tester.pumpAndSettle();
+    expect(find.text('Office is about here already. It gets this name.'), findsOneWidget);
+  });
+
   testWidgets('settings: theme, units, notifications', (tester) async {
     final app = await pumpApp(tester, fakeEnv(services, towns: ['sofia']));
     await tester.tap(find.byTooltip('Settings'));
