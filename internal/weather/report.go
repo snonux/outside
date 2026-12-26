@@ -263,7 +263,7 @@ func (b *builder) hours() bool {
 		if _, ok := h.at("temperature_2m", i); !ok {
 			continue
 		}
-		hour := b.hour(at, func(name string) float64 { return h.or0(name, i) })
+		hour := b.hour(at, func(name string) float64 { return h.or0(name, during(h, name, i)) })
 		if j, ok := air[at]; ok {
 			if v, ok := b.air.Hourly.at(b.indexVar(""), j); ok {
 				v = round(v, 0)
@@ -276,6 +276,21 @@ func (b *builder) hours() bool {
 		b.metric = append(b.metric, hour)
 	}
 	return b.r.NowIndex >= 0
+}
+
+// during is where the value of a name for the hour that begins at i is.
+// The service says temperature, wind and the like for the moment itself,
+// but rain and what goes with it for the hour that ends at it: the rain
+// from 14 to 15 o'clock stands at 15. The weather code is made from that
+// rain, so it goes along.
+func during(h series, name string, i int) int {
+	switch name {
+	case "precipitation", "precipitation_probability", "snowfall", "weather_code", "wind_gusts_10m", "uv_index":
+		if _, ok := h.at(name, i+1); ok {
+			return i + 1
+		}
+	}
+	return i
 }
 
 func (b *builder) hour(at int64, get func(string) float64) Hour {

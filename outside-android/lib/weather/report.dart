@@ -286,7 +286,7 @@ class _Builder {
     r.nowIndex = -1;
     for (final (i, at) in f.times.indexed) {
       if (at == null || date(at).compareTo(today) < 0 || f.at('temperature_2m', i) == null) continue;
-      final hour = _hour(at, (name) => f.or0(name, i));
+      final hour = _hour(at, (name) => f.or0(name, _during(name, i)));
       final index = a.at(_indexVar(), air[at] ?? -1);
       if (index != null) {
         hour.air = round(index, 0);
@@ -297,6 +297,18 @@ class _Builder {
     }
     if (r.nowIndex < 0) throw const Expired();
   }
+
+  /// Where the value of a name for the hour that begins at i is. The
+  /// service says temperature, wind and the like for the moment itself,
+  /// but rain and what goes with it for the hour that ends at it: the
+  /// rain from 14 to 15 o'clock stands at 15. The weather code is made
+  /// from that rain, so it goes along.
+  int _during(String name, int i) => switch (name) {
+        'precipitation' || 'precipitation_probability' || 'snowfall' || 'weather_code' || 'wind_gusts_10m' || 'uv_index'
+            when f.at(name, i + 1) != null =>
+          i + 1,
+        _ => i,
+      };
 
   Hour _hour(int at, double Function(String) get) {
     final code = get('weather_code').toInt();
@@ -317,7 +329,7 @@ class _Builder {
     final c = raw.forecast['current'];
     final said = c is Map<String, dynamic> && c['temperature_2m'] != null && now - raw.fetched <= 3600;
     if (!said) {
-      r.current = _hour(now, (name) => f.or0(name, _index(hour.time)))
+      r.current = _hour(now, (name) => f.or0(name, _during(name, _index(hour.time))))
         ..air = hour.air
         ..airBand = hour.airBand;
       return;
@@ -487,20 +499,24 @@ class _Builder {
     return day.isNotEmpty ? '$what$day $times, ${prob.round()}%' : '$what $times${dayWord(until - 1)}, ${prob.round()}%';
   }
 
-  /// When the rain begins or ends, if it does within two hours.
+  /// When the rain begins or ends, if it does within two hours. A
+  /// quarter's rain fell in the 15 minutes before its time. It counts
+  /// only in an hour in which rain is likely, so that this and the
+  /// headline do not contradict each other.
   Soon _soon() {
     final q = _Series(raw.forecast['minutely_15']);
     final rain = <double>[];
     var text = '';
     bool? wetNow;
     for (final (i, t) in q.times.indexed) {
-      if (t == null || t + 900 <= now) continue;
+      if (t == null || t <= now) continue;
       final v = q.or0('precipitation', i);
       rain.add(v);
-      final wet = v >= _wetRain;
+      final start = t - 900;
+      final wet = v >= _wetRain && r.hours.any((h) => h.time <= start && start < h.time + 3600 && h.prob >= _wetProb);
       wetNow ??= wet;
       if (text.isEmpty && wet != wetNow) {
-        final minutes = math.max(5, ((t - now) / 300).round() * 5);
+        final minutes = math.max(5, ((start - now) / 300).round() * 5);
         final what = tables.code(r.current.code).wet == 'snow' || r.current.temp < 0.5 ? 'Snow' : 'Rain';
         text = '$what ${wetNow ? 'stops ' : ''}in about $minutes minutes';
       }
